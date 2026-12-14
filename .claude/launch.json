@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "correcao-tecnologia",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-E", "-P", "C:\\Users\\aravechia\\Projetos\\CorrecaoTecnologia\\ferramentas\\servidor.py"],
+      "port": 8765
+    }
+  ]
+}
