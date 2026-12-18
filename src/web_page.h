@@ -8,6 +8,13 @@ static const char WEB_PAGE[] PROGMEM = R"HTML(<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assistente</title>
+<meta name="theme-color" content="#0b6e5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Assistente">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icone-180.png">
+<link rel="icon" type="image/png" href="/icone-180.png">
 <style>
 :root{color-scheme:light dark;--bg:#f3f5f4;--card:#fff;--ink:#17211e;--dim:#5b6863;--line:#d9dfdc;--acc:#0b6e5b;--on:#fff;--bad:#b3261e}
 @media(prefers-color-scheme:dark){:root{--bg:#101614;--card:#1a2320;--ink:#e6eeeb;--dim:#9aa9a3;--line:#2f3b37;--acc:#5fd0b5;--on:#06231c;--bad:#ff9a90}}
@@ -54,6 +61,9 @@ ol{padding-left:20px;margin:8px 0}
   <label for="code">Código</label>
   <input id="code" inputmode="numeric" autocomplete="off" maxlength="6" required>
   <p><button class="main">Entrar</button></p>
+  <p class="dim">Para abrir com um toque, sem digitar nada: abra <strong>http://assistente-esp32.local</strong>,
+  entre com o código e use <strong>Adicionar à Tela de Início</strong> (iPhone: botão Compartilhar;
+  Android: menu ⋮). O código só é pedido de novo depois de 90 dias.</p>
 </form>
 
 <section id="agenda" hidden>

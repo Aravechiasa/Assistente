@@ -100,7 +100,7 @@ Dicas:
 | `src/eyes.*` | Olhos animados no OLED (tarefa própria, ~20 quadros/s) |
 | `src/timers.*` | Timers, despertadores e lembretes (memória permanente) |
 | `src/calendar.*` | Google Agenda, só leitura (endereço secreto iCal) |
-| `src/web.*`, `src/web_page.h` | Página da placa para o celular |
+| `src/web.*`, `src/web_page.h`, `src/web_icons.h` | Página da placa para o celular (e ícone do app na tela inicial) |
 | `src/weather.*` | Previsão do tempo (Open-Meteo) |
 | `src/lists.*` | Listas e anotações (memória permanente) |
 | `src/telegram.*` | Envio de mensagens para o celular (bot do Telegram) |
@@ -118,6 +118,13 @@ Dicas:
 2. Diga "Hi ESP, mostra a página" (ou reinicie a placa): o OLED mostra o **endereço** por 40 s.
 3. Abra o endereço no navegador (ex.: `http://192.168.1.7`; em alguns celulares `http://assistente-esp32.local` também
    funciona). O **código** de 6 números aparece no OLED sozinho; digite na página. O navegador fica liberado por 90 dias.
+
+**Abrir com um toque (app na tela inicial)**
+1. No celular, abra `http://assistente-esp32.local` (use sempre esse nome: o IP muda de uma rede para outra, e cada
+   endereço pede o código de novo). Se o nome não abrir, use o IP e reserve um IP fixo para a placa no roteador.
+2. Digite o código do OLED.
+3. iPhone: botão **Compartilhar** → **Adicionar à Tela de Início**. Android: menu **⋮** → **Adicionar à tela inicial**.
+4. Pronto: o ícone com os olhos abre a agenda direto. O código só volta a ser pedido depois de 90 dias.
 
 **O que dá para fazer:** criar, editar e apagar lembretes e alarmes; mexer nas listas; mudar o volume; ligar a Google Agenda.
 - Durante uma conversa a página espera a placa terminar de responder.

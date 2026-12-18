@@ -10,6 +10,7 @@
 #include "timers.h"
 #include "calendar.h"
 #include "web_page.h"
+#include "web_icons.h"
 
 static WebServer server(80);
 static WebHooks hooks;
@@ -232,6 +233,19 @@ void webBegin(const WebHooks &h) {
     server.sendHeader("Cache-Control", "no-cache");
     server.sendHeader("X-Frame-Options", "DENY");
     server.send_P(200, "text/html; charset=utf-8", WEB_PAGE);
+  });
+  // App na tela inicial: ícones e manifest (sem login; não têm nada pessoal)
+  server.on("/manifest.json", HTTP_GET, []() {
+    server.sendHeader("Cache-Control", "max-age=86400");
+    server.send_P(200, "application/manifest+json", WEB_MANIFEST);
+  });
+  server.on("/icone-180.png", HTTP_GET, []() {
+    server.sendHeader("Cache-Control", "max-age=604800");
+    server.send_P(200, "image/png", (const char *)ICON_180, sizeof(ICON_180));
+  });
+  server.on("/icone-512.png", HTTP_GET, []() {
+    server.sendHeader("Cache-Control", "max-age=604800");
+    server.send_P(200, "image/png", (const char *)ICON_512, sizeof(ICON_512));
   });
   server.on("/api/entrar", HTTP_POST, handleLogin);
   server.on("/api/estado", HTTP_GET, handleState);
