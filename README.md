@@ -188,6 +188,8 @@ mais uma. Cota esgotada (429) não é repetida. Ajustes: `GEMINI_TRIES`, `GEMINI
 
 ## Fase 6: Conforto
 
+- **Voz em pedaços** (`VOICE_IN_PIECES 1`): o Gemini manda a voz enquanto ainda está gerando, e a placa já começa a tocar.
+  Numa resposta longa (~19 s de fala), o primeiro som saiu em 1,6 s (antes, ~4 s). Se a voz picotar, use `VOICE_IN_PIECES 0`.
 - **Voz em streaming:** a resposta começa a tocar depois de ~0,5 s de áudio recebido, enquanto o resto ainda está chegando
   (antes esperava o download inteiro). O serial mostra `voz baixada em X s (primeiro som em Y s)`.
 - **Confirmações sem voz:** timers, alarmes, lembretes, listas, volume e envio ao celular são confirmados com bip e texto no OLED,

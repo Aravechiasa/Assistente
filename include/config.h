@@ -100,6 +100,7 @@
 // =====================================================================
 #define GEMINI_MODEL      "gemini-3.5-flash-lite"  // ouve a pergunta e responde em texto
 #define GEMINI_TTS_MODEL  "gemini-3.8-flash-lite-tts"  // voz (o "flash-tts" tem mais qualidade, ~1 s mais lento)
+#define VOICE_IN_PIECES   1   // 1 = a voz chega em pedaços enquanto é gerada (começa ~2 s antes); 0 = inteira
 #define GEMINI_VOICE      "Kore"                   // outras: Puck, Charon, Aoede, Leda, Orus...
 #define GEMINI_TIMEOUT_MS 18000                    // espera por resposta em cada tentativa
 #define GEMINI_TRIES      3                        // tentativas quando está sobrecarregado (sem resposta: no máximo 2)
@@ -139,8 +140,10 @@
   "(ex.: os itens da lista, ou a sua resposta anterior); se o envio nao estiver configurado, diga isso. " \
   "NOTICIAS: use somente as manchetes enviadas; conte 2 ou 3 em poucas frases e diga a fonte. " \
   "Sem pedido especial, acao=nenhuma. continuar = true somente se a resposta termina com uma pergunta ao usuario. " \
-  "Voce NAO tem internet: alem dos dados enviados (tempo, manchetes), resultados de jogos e cotacoes voce nao sabe; " \
-  "diga isso em uma frase, nunca invente. " \
+  "CONHECIMENTO GERAL: responda normalmente com o que voce ja sabe (historia, ciencia, pessoas famosas, geografia, " \
+  "matematica, portugues, definicoes, receitas, curiosidades), em 1 ou 2 frases. " \
+  "Voce NAO tem internet: so nao sabe o que muda com o tempo (noticias alem das manchetes enviadas, resultados de jogos " \
+  "e campeonatos, cotacoes, precos, fatos recentes); nesses casos diga isso em uma frase, nunca invente. " \
   "So peca para repetir se o audio estiver realmente incompreensivel."
 
 // Acrescentado só na continuação da conversa (sem "Hi ESP"), quando o microfone pode ter pego outra pessoa ou a TV

@@ -14,6 +14,7 @@
 #endif
 
 #define GEMINI_URL(model) "https://generativelanguage.googleapis.com/v1beta/models/" model ":generateContent"
+#define GEMINI_STREAM_URL(model) "https://generativelanguage.googleapis.com/v1beta/models/" model ":streamGenerateContent?alt=sse"
 
 static String lastError;
 
@@ -304,12 +305,15 @@ bool geminiAsk(const int16_t *pcm, size_t samples, uint32_t rate, const char *co
 }
 
 // ---------------------------------------------------------------------
-//  Voz em streaming: texto -> resposta JSON com áudio WAV em base64.
+//  Voz em streaming: texto -> resposta JSON com áudio em base64.
 //  A resposta é lida aos poucos: o base64 é decodificado e o áudio vai
 //  para o alto-falante enquanto o resto ainda está chegando.
+//  VOICE_IN_PIECES: o Gemini manda vários eventos ("data: {...}"), cada um com
+//  um pedaço do áudio (PCM 24 kHz sem cabeçalho); os pedaços são emendados.
 // ---------------------------------------------------------------------
 class SpeechDecoder {
  public:
+  explicit SpeechDecoder(bool pieces = false) : pieces(pieces) {}
   bool gotAudio() const { return samples > 0; }
   bool finished() const { return state == DONE; }
   void feed(const uint8_t *p, size_t n) {
@@ -318,6 +322,7 @@ class SpeechDecoder {
   void end() { flushPcm(); }
 
  private:
+  bool pieces;  // vários pedaços de áudio: depois de um, procura o próximo
   enum { SEARCH, COLON, QUOTE, B64, DONE } state = SEARCH;
   char window[6] = {0};  // últimos caracteres, para achar "data"
   char quad[4];
@@ -344,7 +349,13 @@ class SpeechDecoder {
       case COLON: if (c == ':') state = QUOTE; break;
       case QUOTE: if (c == '"') state = B64; break;
       case B64:
-        if (c == '"') { state = DONE; flushPcm(); break; }
+        if (c == '"') {  // fim deste pedaço de áudio
+          nq = 0;
+          memset(window, 0, sizeof(window));
+          state = pieces ? SEARCH : DONE;
+          flushPcm();
+          break;
+        }
         if (c == '\\') break;  // "\/" escapado: ignora a barra invertida
         quad[nq++] = c;
         if (nq == 4) { decodeQuad(); nq = 0; }
@@ -484,7 +495,8 @@ static bool speakOnce(const String &text, bool (*keepGoing)(), int &code) {
   serializeJson(req, body);
 
   audioStreamBegin();
-  code = startPost(GEMINI_URL(GEMINI_TTS_MODEL), (const uint8_t *)body.c_str(), body.length());
+  code = startPost(VOICE_IN_PIECES ? GEMINI_STREAM_URL(GEMINI_TTS_MODEL) : GEMINI_URL(GEMINI_TTS_MODEL),
+                   (const uint8_t *)body.c_str(), body.length());
   if (code != 200) {
     if (code > 0) {
       PsBuffer out;
@@ -495,7 +507,7 @@ static bool speakOnce(const String &text, bool (*keepGoing)(), int &code) {
     return false;
   }
 
-  SpeechDecoder dec;
+  SpeechDecoder dec(VOICE_IN_PIECES);
   Dechunker chunks(http.getSize() < 0);  // sem tamanho total = resposta em pedaços
   NetworkClient *s = &client;
   static uint8_t buf[2048];
