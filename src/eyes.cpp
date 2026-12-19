@@ -150,6 +150,89 @@ static void drawRings(Adafruit_SSD1306 *o, EyesMood m, EyesMood prev, uint32_t n
   }
 }
 
+// ---------------------------------------------------------------------
+//  Dormindo: chuva de números e símbolos, de cima para baixo (Matrix)
+// ---------------------------------------------------------------------
+static const int RAIN_COLS = 21, RAIN_ROWS = 8;  // cada letra ocupa 6 x 8 pontos
+static const int DIGITS = 10;
+static const uint8_t GLYPHS[][7] = {  // 7 linhas de 5 pontos: os números e depois os símbolos
+  {0x0E, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0E}, {0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E},
+  {0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F}, {0x1F, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0E},
+  {0x02, 0x06, 0x0A, 0x12, 0x1F, 0x02, 0x02}, {0x1F, 0x10, 0x1E, 0x01, 0x01, 0x11, 0x0E},
+  {0x06, 0x08, 0x10, 0x1E, 0x11, 0x11, 0x0E}, {0x1F, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08},
+  {0x0E, 0x11, 0x11, 0x0E, 0x11, 0x11, 0x0E}, {0x0E, 0x11, 0x11, 0x0F, 0x01, 0x02, 0x0C},
+  {0x1F, 0x01, 0x05, 0x06, 0x04, 0x04, 0x08}, {0x01, 0x02, 0x04, 0x0C, 0x14, 0x04, 0x04},
+  {0x04, 0x1F, 0x11, 0x01, 0x01, 0x02, 0x04}, {0x00, 0x1F, 0x04, 0x04, 0x04, 0x04, 0x1F},
+  {0x08, 0x1F, 0x09, 0x09, 0x09, 0x09, 0x12}, {0x08, 0x0F, 0x12, 0x02, 0x02, 0x02, 0x04},
+  {0x0A, 0x1F, 0x0A, 0x02, 0x02, 0x04, 0x08}, {0x00, 0x18, 0x01, 0x19, 0x01, 0x02, 0x1C},
+  {0x00, 0x15, 0x15, 0x15, 0x01, 0x02, 0x04}, {0x00, 0x04, 0x02, 0x11, 0x11, 0x11, 0x11},
+  {0x10, 0x10, 0x1F, 0x10, 0x10, 0x10, 0x0F}, {0x04, 0x1F, 0x04, 0x04, 0x15, 0x15, 0x04},
+  {0x01, 0x01, 0x02, 0x0A, 0x04, 0x0A, 0x10}, {0x1F, 0x08, 0x1F, 0x08, 0x08, 0x07, 0x00},
+  {0x0E, 0x00, 0x1F, 0x01, 0x01, 0x02, 0x04}, {0x1F, 0x11, 0x11, 0x01, 0x01, 0x02, 0x04},
+};
+static const int GLYPH_COUNT = sizeof(GLYPHS) / sizeof(GLYPHS[0]);
+
+struct Drop {
+  float head;      // linha da ponta (< 0 = ainda não entrou)
+  float speed;     // linhas por segundo
+  int len;         // tamanho do rastro
+  uint32_t start;  // só começa a cair nesta hora
+};
+
+static uint8_t randomGlyph() {  // metade números, metade símbolos
+  return random(2) ? random(DIGITS) : random(DIGITS, GLYPH_COUNT);
+}
+
+static void newDrop(Drop &d, uint32_t now, bool first) {
+  d.head = 0;
+  d.speed = MATRIX_SPEED * random(60, 141) / 100.0f;
+  d.len = random(4, 9);
+  float fallMs = (RAIN_ROWS + d.len) / d.speed * 1000;
+  float restMs = fallMs * (100 - MATRIX_DENSITY) / MATRIX_DENSITY;
+  d.start = now + (first ? random(0, 2500) : (uint32_t)(restMs * random(40, 161) / 100));
+}
+
+static void drawRain(Adafruit_SSD1306 *o, uint32_t now, bool restart) {
+  static Drop drops[RAIN_COLS];
+  static uint8_t cells[RAIN_COLS][RAIN_ROWS];
+  static uint32_t last = 0;
+  if (restart) {
+    for (auto &d : drops) newDrop(d, now, true);
+    for (auto &col : cells) for (auto &g : col) g = randomGlyph();
+    last = now;
+  }
+  float dt = min(now - last, (uint32_t)200) / 1000.0f;
+  last = now;
+
+  for (int c = 0; c < RAIN_COLS; c++) {
+    Drop &d = drops[c];
+    if ((int32_t)(now - d.start) < 0) continue;
+    int before = (int)d.head;
+    d.head += d.speed * dt;
+    int head = (int)d.head;
+    if (head - d.len >= RAIN_ROWS) { newDrop(d, now, false); continue; }
+    for (int r = before + 1; r <= head && r < RAIN_ROWS; r++) cells[c][r] = randomGlyph();
+    if (random(12) == 0) cells[c][random(RAIN_ROWS)] = randomGlyph();  // um ou outro muda no caminho
+
+    for (int r = max(0, head - d.len + 1); r <= head && r < RAIN_ROWS; r++) {
+      int age = head - r;  // 0 = ponta
+      const uint8_t *g = GLYPHS[cells[c][r]];
+      int x0 = 1 + c * 6, y0 = r * 8;
+      bool tip = age == 0;
+      int fade = age >= d.len - 1 ? 2 : age >= d.len - 3 ? 1 : 0;  // o fim do rastro vai falhando
+      if (tip) o->fillRect(x0 - 1, y0, 7, 8, SSD1306_WHITE);  // ponta em destaque: fundo aceso
+      for (int y = 0; y < 7; y++) {
+        for (int x = 0; x < 5; x++) {
+          if (!(g[y] & (0x10 >> x))) continue;
+          if (fade == 1 && (x + y) % 2) continue;
+          if (fade == 2 && ((x + y) % 2 || y % 2)) continue;
+          o->drawPixel(x0 + x, y0 + y, tip ? SSD1306_BLACK : SSD1306_WHITE);
+        }
+      }
+    }
+  }
+}
+
 static void drawSleep(Adafruit_SSD1306 *o, uint32_t now) {
   o->setTextSize(1);
   o->setCursor(110, 0); o->print("z");
@@ -160,6 +243,7 @@ static void eyesTask(void *) {
   Pose cur = BASE;
   uint32_t nextBlink = millis() + 3000, blinkEnd = 0, nextLook = millis() + 2500;
   Look look;
+  bool raining = false;
 
   for (;;) {
     uint32_t now = millis();
@@ -233,9 +317,18 @@ static void eyesTask(void *) {
         int on = (now / 300) % 3;
         for (int i = 0; i < 3; i++) o->fillCircle(102 + i * 7, 54, i == on ? 2 : 1, SSD1306_WHITE);
       }
-      if (sleeping) drawSleep(o, now);
+      // Fecha os olhos por uns segundos e depois começa a chuva (por trás, eles seguem fechados)
+      bool rain = SLEEP_MATRIX && sleeping && since > EYES_SLEEP_MIN * 60000UL + 3000;
+      if (rain) {
+        o->clearDisplay();
+        drawRain(o, now, !raining);
+      } else if (sleeping) {
+        drawSleep(o, now);
+      }
+      raining = rain;
       if (txt[0]) {
         o->setTextSize(1);
+        if (rain) o->fillRect(0, 54, 6 * strlen(txt) + 2, 10, SSD1306_BLACK);
         o->setCursor(0, 56);
         o->print(txt);
       }

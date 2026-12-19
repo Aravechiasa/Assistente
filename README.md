@@ -2,6 +2,9 @@
 
 Assistente com palavra de ativação, conversa por IA na nuvem, alto-falante e display OLED.
 
+- [Manual geral](MANUAL.md): como usar o assistente.
+- [Manual de Funções](MANUAL-FUNCOES.md): cada função do código e o que ela faz.
+
 ## Componentes
 
 | Componente | Modelo | Interface |
@@ -269,7 +272,7 @@ Depois do bip, faça a pergunta, como na fase 3. O toque no BOOT continua funcio
 | Olhos | Quando |
 |---|---|
 | Piscam e olham em volta | Pronto, esperando |
-| Fechados, com "zZ" | Sem uso por `EYES_SLEEP_MIN` minutos (acordam com "Hi ESP") |
+| Chuva de números (Matrix) | Sem uso por `EYES_SLEEP_MIN` minutos (acordam com "Hi ESP") |
 | Arregalados | "Hi ESP" detectado |
 | Atentos, com ondas dos lados | Ouvindo a pergunta |
 | Olhando para cima, com pontinhos | Pensando (esperando o Gemini) |

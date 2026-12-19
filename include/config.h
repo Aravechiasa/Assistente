@@ -102,6 +102,9 @@
 // Olhos animados no OLED
 #define EYES_STYLE_DEFAULT 1   // 1 = anéis, 0 = blocos; muda por voz ("trocar visual") e fica salvo
 #define EYES_SLEEP_MIN    5      // minutos sem uso até os olhos "dormirem" (0 = nunca)
+#define SLEEP_MATRIX      1      // dormindo: 1 = chuva de números (Matrix), 0 = olhos fechados com "zZ"
+#define MATRIX_DENSITY    50     // quantas colunas caem ao mesmo tempo, em % (10 a 90)
+#define MATRIX_SPEED      5.0f   // velocidade média da queda, em linhas por segundo
 
 // =====================================================================
 //  Google Gemini

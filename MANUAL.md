@@ -1,9 +1,10 @@
 # Manual do Assistente de Voz (ESP32-S3)
 
-> **Versão do manual:** 4 — 19/12/2026
+> **Versão do manual:** 6 — 19/12/2026
 > Este manual acompanha o desenvolvimento: a cada funcionalidade nova, ele é atualizado junto com o código
 > e a mudança é registrada no [Histórico de alterações](#13-histórico-de-alterações), no fim.
 > Detalhes técnicos de montagem e de cada fase estão no [README](README.md).
+> As funções do código, uma a uma, estão no [Manual de Funções](MANUAL-FUNCOES.md).
 
 ## Sumário
 
@@ -164,7 +165,7 @@ ou peça "visual anel" / "visual clássico". A escolha fica salva, mesmo desliga
 | Quando | Anéis | Blocos |
 |---|---|---|
 | Pronto, esperando | Piscam (às vezes só um) e olham em volta | Piscam e olham em volta |
-| 5 min sem uso | Fechados, com "zZ" (acordam com "Hi ESP") | Igual |
+| 5 min sem uso | Fecham e começa a **chuva de números** do Matrix (acordam com "Hi ESP") | Igual |
 | "Hi ESP" detectado | Pulam e ficam grandes | Arregalados |
 | Ouvindo a pergunta | O anel engrossa com a sua voz | Atentos, com ondas dos lados |
 | Pensando (esperando o Gemini) | Anel girando, como "carregando" | Olham para cima, com pontinhos |
@@ -325,6 +326,7 @@ Para criar: copie `include/secrets.example.h` para `include/secrets.h`, preencha
 | Arquivo | Função | Precisa de chave? |
 |---|---|---|
 | `MANUAL.md` | Este manual | — |
+| `MANUAL-FUNCOES.md` | Manual de Funções: cada função do código e o que ela faz | — |
 | `README.md` | Detalhes técnicos: componentes, ligações, fases e ajustes | — |
 | `platformio.ini` | Configuração da compilação: placa, porta (COM21), memória, bibliotecas | — |
 | `comandos-do-assistente.png` | Folha com exemplos de comandos para imprimir | — |
@@ -395,6 +397,9 @@ Todos ficam em **`include/config.h`**. Depois de mudar, grave de novo na placa (
 | `REMINDER_TO_PHONE` | 1 | 1 = lembretes também vão ao WhatsApp |
 | `EYES_STYLE_DEFAULT` | 1 | Estilo dos olhos antes da primeira troca por voz: 1 = anéis, 0 = blocos |
 | `EYES_SLEEP_MIN` | 5 | Minutos até os olhos dormirem |
+| `SLEEP_MATRIX` | 1 | Com os olhos dormindo: 1 = chuva de números (Matrix); 0 = olhos fechados com "zZ" |
+| `MATRIX_DENSITY` | 50 | Quantas colunas caem ao mesmo tempo, em % (10 a 90) |
+| `MATRIX_SPEED` | 5.0f | Velocidade da queda (menor = mais lenta) |
 | `PORTAL_AP_NAME`, `PORTAL_AP_PASS` | Assistente / assistente | Nome e senha da rede de configuração |
 
 ---
@@ -447,7 +452,7 @@ git check-ignore -v include/secrets.h
 
 ## 13. Histórico de alterações
 
-Ao criar uma funcionalidade nova, atualize as seções afetadas e acrescente uma linha aqui.
+Ao criar uma funcionalidade nova, atualize as seções afetadas, o [Manual de Funções](MANUAL-FUNCOES.md) e acrescente uma linha aqui.
 
 | Data | Versão do manual | O que mudou |
 |---|---|---|
@@ -455,3 +460,5 @@ Ao criar uma funcionalidade nova, atualize as seções afetadas e acrescente uma
 | 19/12/2026 | 2 | Segunda tela OLED: hora, data, previsão do tempo, pergunta e resposta em texto, barra de volume, brilho menor à noite, contagem do timer e compromisso ou lembrete nos últimos 30 s. |
 | 19/12/2026 | 3 | Olhos em anel, com animações próprias, e o comando de voz "troque os olhos". Brilho menor à noite também na tela dos olhos. Trocar um item por outro na lista passa a funcionar. |
 | 19/12/2026 | 4 | Hora, timers, lembretes e respostas em texto saíram da tela dos olhos e ficam só na segunda tela. Comando "trocar visual", e "trocar olhos" entendido mesmo quando soa como "trocar óleos". |
+| 19/12/2026 | 5 | Com os olhos dormindo, chuva de números no estilo Matrix, em qualquer visual. |
+| 19/12/2026 | 6 | Novo [Manual de Funções](MANUAL-FUNCOES.md), separado deste, com cada função do código. |

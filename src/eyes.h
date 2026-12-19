@@ -7,7 +7,7 @@
 // eyesSet() os traz de volta.
 
 enum EyesMood {
-  EYES_IDLE,    // pisca e olha em volta; depois de EYES_SLEEP_MIN sem uso dorme (fecha)
+  EYES_IDLE,    // pisca e olha em volta; depois de EYES_SLEEP_MIN sem uso dorme (chuva de números)
   EYES_WAKE,    // arregalados ("Hi ESP" detectado)
   EYES_LISTEN,  // atentos, com ondas que seguem a voz (eyesLevel)
   EYES_THINK,   // olham para cima, pontinhos girando
