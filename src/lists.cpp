@@ -1,6 +1,7 @@
 #include "lists.h"
 #include <Preferences.h>
 #include "config.h"
+#include "display.h"
 
 // Memória: namespace "listas". A chave "_nomes" guarda os nomes das listas (um por linha);
 // cada lista fica numa chave "l0".."l9" com os itens separados por linha.
@@ -29,20 +30,23 @@ static String join(const std::vector<String> &v, const char *sep) {
   return s;
 }
 
-static String norm(String s) {  // compara sem diferença de maiúsculas/espaços
+static String norm(String s) {  // sem maiúsculas nem espaços nas pontas
   s.trim();
   s.toLowerCase();
   return s;
 }
+
+// Para comparar: também sem acentos (o Gemini ora escreve "açúcar", ora "acucar")
+static String plain(const String &s) { return norm(toAscii(s.c_str())); }
 
 static String key(size_t i) { return "l" + String(i); }
 
 static void saveNames() { prefs.putString("_nomes", join(names, "\n")); }
 
 static int findList(const String &list) {
-  String n = norm(list);
+  String n = plain(list);
   for (size_t i = 0; i < names.size(); i++)
-    if (norm(names[i]) == n) return i;
+    if (plain(names[i]) == n) return i;
   return -1;
 }
 
@@ -71,7 +75,7 @@ int listsAdd(const String &list, const std::vector<String> &items) {
     it.replace("\n", " ");
     if (!it.length() || cur.size() >= LIST_ITEMS_MAX) continue;
     bool dup = false;
-    for (auto &c : cur) dup |= norm(c) == norm(it);
+    for (auto &c : cur) dup |= plain(c) == plain(it);
     if (!dup) { cur.push_back(it); added++; }
   }
   store(idx, cur);
@@ -86,7 +90,7 @@ int listsRemove(const String &list, const std::vector<String> &items) {
   for (auto &c : cur) {
     bool match = false;
     for (auto &it : items) {
-      String a = norm(c), b = norm(it);
+      String a = plain(c), b = plain(it);
       if (b.length() && (a == b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0)) match = true;
     }
     if (match) removed++;
