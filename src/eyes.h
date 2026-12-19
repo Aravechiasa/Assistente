@@ -16,7 +16,11 @@ enum EyesMood {
   EYES_ALARM,   // timer tocando: arregalados e tremendo
 };
 
+enum EyesStyle { EYES_BLOCKS, EYES_RINGS };
+
 void eyesBegin();
+void eyesSetStyle(EyesStyle style);
+EyesStyle eyesStyle();
 void eyesSet(EyesMood mood);
 void eyesLevel(float level);  // 0..1: microfone (EYES_LISTEN) ou voz tocando (EYES_TALK)
 void eyesNote(const char *txt);  // textinho no canto inferior (ex.: "sem WiFi"); "" apaga

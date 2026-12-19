@@ -27,7 +27,7 @@
 #define PIN_OLED2_SDA 17
 #define PIN_OLED2_SCL 18
 #define EVENT_SHOW_S  30     // compromisso ou lembrete: aparece na tela 2 nos últimos segundos antes da hora
-#define NIGHT_START_H 22     // tela 2 com brilho reduzido a partir desta hora...
+#define NIGHT_START_H 22     // telas com brilho reduzido a partir desta hora...
 #define NIGHT_END_H   6      // ...até esta (horas iguais = nunca reduz)
 #define NIGHT_BRIGHTNESS 0   // brilho à noite: 0 (mínimo) a 255
 #define SCREEN2_TALK  1      // 1 = a tela 2 mostra a pergunta entendida e a resposta em texto; 0 = não mostra
@@ -102,6 +102,7 @@
 #define PAGE_SHOW_S          40   // tempo do endereço e do código da página no OLED
 
 // Olhos animados no OLED
+#define EYES_STYLE_DEFAULT 1   // 1 = anéis, 0 = blocos; muda por voz ("troque os olhos") e fica salvo
 #define EYES_SLEEP_MIN    5      // minutos sem uso até os olhos "dormirem" (0 = nunca)
 
 // =====================================================================
@@ -140,10 +141,13 @@
   "lembretes de hoje, as tarefas pendentes nas listas (se houver) e uma ou duas manchetes. " \
   "VOLUME: para 'fala mais alto/baixo' ou 'volume X' use acao=volume e nivel de 1 a 10 " \
   "(o volume atual vem junto com a pergunta; mais alto/baixo = mudar 2 niveis). " \
+  "OLHOS: para 'troque os olhos' ou 'muda os olhos' (os seus olhos na tela) use acao=trocar_olhos, rotulo vazio e responda " \
+  "apenas 'Pronto, troquei os olhos.'; se ele disser qual quer, rotulo=anel (redondos) ou blocos (cheios, quadrados, antigos). " \
   "ENCERRAR: se o usuario agradecer, se despedir ou disser 'para', 'chega', 'era so isso', use acao=encerrar " \
   "e resposta vazia. " \
   "LISTAS: para 'anota/coloca X na lista de Y' use acao=lista_adicionar, lista (nome curto, ex.: compras; " \
   "anotacoes soltas vao para a lista notas) e itens (array com um elemento por item, ex.: [\"leite\",\"cafe\"]). Para tirar itens use lista_remover; " \
+  "para trocar ou substituir X por Y (ou tirar X e colocar Y) use lista_trocar, itens = o que sai e texto = o que entra; " \
   "para apagar a lista inteira, lista_limpar. Para 'o que tem na lista', leia as listas enviadas. " \
   "CELULAR: para 'manda pro meu celular' use acao=enviar_celular e texto com o conteudo completo a enviar " \
   "(ex.: os itens da lista, ou a sua resposta anterior); se o envio nao estiver configurado, diga isso. " \

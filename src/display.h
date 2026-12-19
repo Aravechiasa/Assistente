@@ -37,3 +37,7 @@ float rmsToDb(float rms);
 
 // Tira os acentos (o OLED só tem letras simples): "reunião" -> "reuniao"
 String toAscii(const char *s);
+
+// Brilho menor à noite (NIGHT_START_H a NIGHT_END_H)
+bool nightNow();
+void oledDim(Adafruit_SSD1306 &o, bool on);

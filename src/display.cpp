@@ -3,6 +3,7 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include <math.h>
+#include <time.h>
 #include "config.h"
 
 static Adafruit_SSD1306 oled(OLED_WIDTH, OLED_HEIGHT, &Wire, -1);
@@ -29,7 +30,38 @@ Adafruit_SSD1306 *displayEyesBeginFrame() {
   return &oled;
 }
 
+// ---------------------------------------------------------------------
+//  Brilho menor à noite (usado pelas duas telas)
+// ---------------------------------------------------------------------
+bool nightNow() {
+  time_t now = time(nullptr);
+  if (now < 1700000000) return false;  // ainda não sabe a hora
+  struct tm tm;
+  localtime_r(&now, &tm);
+  int h = tm.tm_hour;
+  if (NIGHT_START_H <= NIGHT_END_H) return h >= NIGHT_START_H && h < NIGHT_END_H;
+  return h >= NIGHT_START_H || h < NIGHT_END_H;  // passa da meia-noite
+}
+
+// Só o contraste muda pouco o brilho: ajusta também a pré-carga e a tensão dos pontos
+void oledDim(Adafruit_SSD1306 &o, bool on) {
+  const uint8_t cmds[] = {SSD1306_SETCONTRAST,   (uint8_t)(on ? NIGHT_BRIGHTNESS : 0xCF),
+                          SSD1306_SETPRECHARGE,  (uint8_t)(on ? 0x11 : 0xF1),
+                          SSD1306_SETVCOMDETECT, (uint8_t)(on ? 0x00 : 0x40)};
+  for (uint8_t c : cmds) o.ssd1306_command(c);
+}
+
 void displayEyesEndFrame() {
+  static bool dimmed = false;
+  static uint32_t lastCheck = 0;
+  if (millis() - lastCheck > 1000) {
+    lastCheck = millis();
+    if (nightNow() != dimmed) {
+      dimmed = !dimmed;
+      oledDim(oled, dimmed);
+      Serial.printf("OLED:        brilho %s\n", dimmed ? "reduzido (noite)" : "normal");
+    }
+  }
   oled.display();
   xSemaphoreGive(lock);
 }

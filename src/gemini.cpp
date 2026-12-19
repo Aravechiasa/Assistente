@@ -176,11 +176,11 @@ static const char *RESPONSE_SCHEMA = R"({
     "pergunta": {"type": "STRING"},
     "resposta": {"type": "STRING"},
     "acao": {"type": "STRING", "enum": ["nenhuma", "timer", "alarme", "lembrete", "cancelar", "volume", "encerrar",
-                                         "lista_adicionar", "lista_remover", "lista_limpar", "enviar_celular", "mostrar_pagina", "ignorar"]},
+                                         "lista_adicionar", "lista_remover", "lista_trocar", "lista_limpar", "enviar_celular", "mostrar_pagina", "trocar_olhos", "ignorar"]},
     "nivel": {"type": "INTEGER"},
     "lista": {"type": "STRING"},
-    "itens": {"type": "ARRAY", "items": {"type": "STRING"}},
-    "texto": {"type": "STRING"},
+    "itens": {"type": "ARRAY", "description": "listas: um elemento por item citado; em lista_trocar, so os que saem; sem lista, vazio", "items": {"type": "STRING"}},
+    "texto": {"type": "STRING", "description": "enviar_celular: o conteudo; lista_trocar: o que entra no lugar; senao vazio"},
     "segundos": {"type": "INTEGER"},
     "hora": {"type": "STRING"},
     "data": {"type": "STRING"},
@@ -188,7 +188,7 @@ static const char *RESPONSE_SCHEMA = R"({
     "rotulo": {"type": "STRING"},
     "continuar": {"type": "BOOLEAN"}
   },
-  "required": ["pergunta", "resposta", "acao", "continuar"]
+  "required": ["pergunta", "resposta", "acao", "itens", "texto", "continuar"]
 })";
 
 static const char *AUDIO_MARK = "@@AUDIO@@";

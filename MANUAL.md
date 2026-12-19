@@ -1,6 +1,6 @@
 # Manual do Assistente de Voz (ESP32-S3)
 
-> **Versão do manual:** 2 — 19/12/2026
+> **Versão do manual:** 3 — 19/12/2026
 > Este manual acompanha o desenvolvimento: a cada funcionalidade nova, ele é atualizado junto com o código
 > e a mudança é registrada no [Histórico de alterações](#13-histórico-de-alterações), no fim.
 > Detalhes técnicos de montagem e de cada fase estão no [README](README.md).
@@ -126,7 +126,7 @@ As frases são exemplos: pode falar do seu jeito.
 
 ### 4.8 Listas e anotações
 - "Anota leite e café na lista de compras", "O que tem na lista de compras?",
-  "Tira o café da lista de compras", "Apaga a lista de compras".
+  "Tira o café da lista de compras", "Troca o leite por café na lista de compras", "Apaga a lista de compras".
 - "Anota que preciso ligar pro dentista" (vai para a lista **notas**).
 - Até 10 listas com 30 itens cada.
 
@@ -158,16 +158,20 @@ Perguntas, o resumo do dia e os lembretes na hora continuam falados. Para voltar
 
 **Olhos**
 
-| Olhos | Quando |
-|---|---|
-| Piscam e olham em volta | Pronto, esperando |
-| Relógio grande com "zZ" | 5 min sem uso (acordam com "Hi ESP") |
-| Arregalados | "Hi ESP" detectado |
-| Atentos, com ondas dos lados | Ouvindo a pergunta |
-| Olhando para cima, com pontinhos | Pensando (esperando o Gemini) |
-| Sorrindo e pulando | Falando |
-| Tristes | Não ouviu ou deu erro (depois mostra o motivo) |
-| Arregalados e tremendo | Timer ou alarme tocando |
+Há dois estilos: **anéis** (redondos) e **blocos** (cheios). Diga **"troque os olhos"** para alternar, ou peça
+"olhos em anel" / "olhos em blocos". A escolha fica salva, mesmo desligando a placa.
+
+| Quando | Anéis | Blocos |
+|---|---|---|
+| Pronto, esperando | Piscam (às vezes só um) e olham em volta | Piscam e olham em volta |
+| 5 min sem uso | Relógio grande com "zZ" (acordam com "Hi ESP") | Igual |
+| "Hi ESP" detectado | Pulam e ficam grandes | Arregalados |
+| Ouvindo a pergunta | O anel engrossa com a sua voz | Atentos, com ondas dos lados |
+| Pensando (esperando o Gemini) | Anel girando, como "carregando" | Olham para cima, com pontinhos |
+| Falando | Pulsam com a voz dele | Sorriem e pulam |
+| Fim da conversa | Sorriem (`^ ^`) um instante | — |
+| Não ouviu ou deu erro | Caídos, tristes (depois mostra o motivo) | Tristes |
+| Timer ou alarme tocando | Grandes, tremendo e piscando | Arregalados e tremendo |
 
 **Sons**
 
@@ -196,7 +200,7 @@ Perguntas, o resumo do dia e os lembretes na hora continuam falados. Para voltar
 | Últimos 30 s antes de um compromisso da agenda ou lembrete | O título e quantos segundos faltam. Tem prioridade sobre o resto |
 
 - Aparece `--:--` até a placa acertar a hora pela internet. Sem previsão recente (3 h), ficam só a hora e a data.
-- Das **22h às 6h** o brilho desta tela diminui sozinho (a dos olhos não muda). Para ajustar: seção 10.
+- Das **22h às 6h** o brilho das **duas telas** diminui sozinho. Para ajustar: seção 10.
 - A resposta fica visível para quem estiver perto, inclusive a da agenda. Para desligar: `SCREEN2_TALK 0` (seção 10).
 - Compromissos de **dia inteiro** não aparecem, porque não têm hora marcada.
 - Compromisso criado ou mudado em cima da hora pode não aparecer: a agenda é baixada de tempos em tempos.
@@ -343,7 +347,7 @@ Para criar: copie `include/secrets.example.h` para `include/secrets.h`, preencha
 | `wake.cpp` / `.h` | Palavra de ativação "Hi ESP" (roda na placa, sem internet) | — |
 | `gemini.cpp` / `.h` | Envia a pergunta ao Gemini, lê a resposta e a ação, gera a voz em pedaços | **`GEMINI_API_KEY`** |
 | `display.cpp` / `.h` | Telas do OLED: textos, páginas, relógio, medidor | — |
-| `eyes.cpp` / `.h` | Olhos animados | — |
+| `eyes.cpp` / `.h` | Olhos animados (anéis e blocos) | — |
 | `screen2.cpp` / `.h` | Segunda tela: hora, data, previsão, conversa em texto, timer e compromisso chegando | — |
 | `net.cpp` / `.h` | Wi-Fi: redes salvas, portal, login pelo celular, troca automática, hora (NTP) | `WIFI_SSID` (opcional) |
 | `timers.cpp` / `.h` | Timers, alarmes e lembretes guardados na memória | — |
@@ -383,10 +387,11 @@ Todos ficam em **`include/config.h`**. Depois de mudar, grave de novo na placa (
 | `WEATHER_CITY`, `WEATHER_LAT`, `WEATHER_LON` | Ibitinga | Cidade da previsão |
 | `REMINDER_SHOW_MIN` | 5 | Minutos antes em que lembretes e alarmes aparecem na tela |
 | `EVENT_SHOW_S` | 30 | Segundos antes em que o compromisso ou lembrete aparece na segunda tela |
-| `NIGHT_START_H`, `NIGHT_END_H` | 22 / 6 | Horário do brilho reduzido na segunda tela (horas iguais = nunca) |
+| `NIGHT_START_H`, `NIGHT_END_H` | 22 / 6 | Horário do brilho reduzido nas duas telas (horas iguais = nunca) |
 | `NIGHT_BRIGHTNESS` | 0 | Brilho à noite, de 0 (mínimo) a 255 |
 | `SCREEN2_TALK` | 1 | 1 = pergunta e resposta em texto na segunda tela; 0 = não mostra |
 | `REMINDER_TO_PHONE` | 1 | 1 = lembretes também vão ao WhatsApp |
+| `EYES_STYLE_DEFAULT` | 1 | Estilo dos olhos antes da primeira troca por voz: 1 = anéis, 0 = blocos |
 | `EYES_SLEEP_MIN` | 5 | Minutos até os olhos dormirem |
 | `PORTAL_AP_NAME`, `PORTAL_AP_PASS` | Assistente / assistente | Nome e senha da rede de configuração |
 
@@ -446,3 +451,4 @@ Ao criar uma funcionalidade nova, atualize as seções afetadas e acrescente uma
 |---|---|---|
 | 17/12/2026 | 1 | Primeira versão: todas as funcionalidades até aqui, ícone na tela inicial, chaves e arquivos. Inclui confirmações sem voz, filtro de vozes ao fundo, voz em pedaços, conhecimento geral e app na tela inicial. |
 | 19/12/2026 | 2 | Segunda tela OLED: hora, data, previsão do tempo, pergunta e resposta em texto, barra de volume, brilho menor à noite, contagem do timer e compromisso ou lembrete nos últimos 30 s. |
+| 19/12/2026 | 3 | Olhos em anel, com animações próprias, e o comando de voz "troque os olhos". Brilho menor à noite também na tela dos olhos. Trocar um item por outro na lista passa a funcionar. |

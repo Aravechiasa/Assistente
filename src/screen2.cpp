@@ -34,19 +34,10 @@ static bool connectScreen() {
   return true;
 }
 
-static bool isNight(int hour) {
-  if (NIGHT_START_H <= NIGHT_END_H) return hour >= NIGHT_START_H && hour < NIGHT_END_H;
-  return hour >= NIGHT_START_H || hour < NIGHT_END_H;  // passa da meia-noite
-}
-
-// Só o contraste muda pouco o brilho: ajusta também a pré-carga e a tensão dos pontos
 static void setDim(bool on) {
   if (on == dimmed) return;
   dimmed = on;
-  const uint8_t cmds[] = {SSD1306_SETCONTRAST,  (uint8_t)(on ? NIGHT_BRIGHTNESS : 0xCF),
-                          SSD1306_SETPRECHARGE, (uint8_t)(on ? 0x11 : 0xF1),
-                          SSD1306_SETVCOMDETECT, (uint8_t)(on ? 0x00 : 0x40)};
-  for (uint8_t c : cmds) oled.ssd1306_command(c);
+  oledDim(oled, on);
   Serial.printf("Tela 2:      brilho %s\n", on ? "reduzido (noite)" : "normal");
 }
 
@@ -296,7 +287,7 @@ static void draw() {
   char clock[8] = "--:--";
   if (clockOk) snprintf(clock, sizeof(clock), "%02d:%02d", tm.tm_hour, tm.tm_min);
 
-  setDim(clockOk && isNight(tm.tm_hour));
+  setDim(nightNow());
 
   char label[64], reminder[64];
   int32_t left;

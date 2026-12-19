@@ -344,7 +344,7 @@ static void applyAction(GeminiReply &r) {
     }
   } else if (r.action.startsWith("lista_")) {
     std::vector<String> items = r.items;
-    if (items.empty() && r.message.length()) items = splitItems(r.message);  // veio em "texto"
+    if (items.empty() && r.message.length() && r.action != "lista_trocar") items = splitItems(r.message);  // veio em "texto"
     if (items.empty() && r.action != "lista_limpar") { r.text = "Não entendi quais são os itens."; return; }
     if (r.action == "lista_adicionar") {
       int n = listsAdd(r.list, items);
@@ -354,6 +354,13 @@ static void applyAction(GeminiReply &r) {
       int n = listsRemove(r.list, items);
       Serial.printf("Lista:       -%d de \"%s\"\n", n, r.list.c_str());
       if (n == 0) r.text = "Não encontrei esse item na lista " + r.list + ".";
+    } else if (r.action == "lista_trocar") {
+      std::vector<String> incoming = splitItems(r.message);
+      if (incoming.empty()) { r.text = "Não entendi o que colocar no lugar."; return; }
+      int out = listsRemove(r.list, items);
+      int in = out ? listsAdd(r.list, incoming) : 0;  // não achou o que sai: não mexe na lista
+      Serial.printf("Lista:       -%d +%d em \"%s\"\n", out, in, r.list.c_str());
+      if (out == 0) r.text = "Não encontrei esse item na lista " + r.list + ".";
     } else if (r.action == "lista_limpar") {
       bool ok = listsClear(r.list);
       Serial.printf("Lista:       \"%s\" apagada: %s\n", r.list.c_str(), ok ? "sim" : "nao existia");
@@ -370,6 +377,14 @@ static void applyAction(GeminiReply &r) {
     }
   } else if (r.action == "mostrar_pagina") {
     pageWanted = true;
+  } else if (r.action == "trocar_olhos") {
+    String want = toAscii(r.label.c_str());
+    want.toLowerCase();
+    EyesStyle style = want.startsWith("ane") ? EYES_RINGS : want.startsWith("bloco") ? EYES_BLOCKS
+                      : eyesStyle() == EYES_RINGS ? EYES_BLOCKS : EYES_RINGS;
+    eyesSetStyle(style);
+    cfg.putUChar("olhos", style);
+    Serial.printf("Olhos:       %s\n", style == EYES_RINGS ? "aneis" : "blocos");
   } else if (r.action == "volume") {
     if (r.level >= 1) {
       setVolume(r.level, true);
@@ -503,6 +518,13 @@ static Turn askOnce(bool followUp, uint32_t noSpeechMs) {
   lastTalk = millis();
   if (r.action == "volume" && done) screen2TalkEnd(true);  // a barra de volume já mostra o resultado
   else if (SCREEN2_TALK) screen2Talk(r.question, r.text);
+  if (r.action == "trocar_olhos") {  // a confirmação são os próprios olhos novos, sem texto por cima
+    speechEndAt = 0;
+    eyesSet(EYES_IDLE);
+    audioPlayTone(988, 80); audioPlayTone(1319, 140);
+    delay(1500);
+    return TURN_DONE;
+  }
   if (!CONFIRM_SPOKEN && r.action != "nenhuma" && !r.followUp) {  // (se ele fez uma pergunta a você, fala)
     confirmAction(r.text, done);
     return pageWanted ? TURN_END : TURN_DONE;
@@ -624,6 +646,7 @@ void setup() {
   calendarBegin();
   cfg.begin("cfg", false);
   setVolume(cfg.getUChar("vol", VOLUME_DEFAULT), false);
+  eyesSetStyle(cfg.getUChar("olhos", EYES_STYLE_DEFAULT) ? EYES_RINGS : EYES_BLOCKS);
   Serial.printf("Volume:      %d de 10\n", volumeLevel);
   webBegin({[]() { return volumeLevel; }, [](int level) { setVolume(level, true); }});
   audioStreamCallbacks(onVoiceStart, eyesLevel);
