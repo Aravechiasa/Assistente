@@ -148,7 +148,7 @@ Dicas:
   "Toda terça às 19h me lembra de levar o lixo". Sem hora, o assistente pergunta.
 - Na hora: bipes, a placa **fala** o lembrete e **manda para o WhatsApp** (ou Telegram). Se o envio falhar, tenta de novo
   a cada minuto, até 5 vezes. `lembrete!` fica no canto do OLED até você usar o assistente; "O que era o lembrete?" repete.
-- No OLED, lembretes e alarmes só aparecem (nome e contagem) nos últimos 5 minutos (`REMINDER_SHOW_MIN`); timers aparecem o tempo todo.
+- Hora, timers e lembretes aparecem só na segunda tela; a dos olhos fica livre.
 - O texto passa pelo Gemini e pelo CallMeBot: não use dados pessoais ou de alunos. `REMINDER_TO_PHONE 0` desliga o envio.
 
 **Alarmes que se repetem:** "Me acorda de segunda a sexta às 6h30", "Todo dia às 22h toca o alarme do remédio".
@@ -205,7 +205,7 @@ mais uma. Cota esgotada (429) não é repetida. Ajustes: `GEMINI_TRIES`, `GEMINI
 - **Volume por voz:** "fala mais alto", "mais baixo", "volume 5". Vai de 1 a 10 e fica salvo (sobrevive a reinícios).
 - **Interromper:** durante a fala, diga **"Hi ESP"** para cortar e fazer outra pergunta, ou toque no **BOOT** para parar.
 - **Encerrar a conversa:** "obrigado", "tchau", "para", "era só isso". A placa dá dois bipes e volta a esperar (sem gastar voz).
-- **Relógio:** quando os olhos dormem (5 min sem uso), aparece a hora grande e o dia da semana.
+- **Relógio:** fica na segunda tela, com a data e a previsão.
 
 | Ajuste (`include/config.h`) | Para quê |
 |---|---|
@@ -269,7 +269,7 @@ Depois do bip, faça a pergunta, como na fase 3. O toque no BOOT continua funcio
 | Olhos | Quando |
 |---|---|
 | Piscam e olham em volta | Pronto, esperando |
-| Relógio grande com "zZ" | Sem uso por `EYES_SLEEP_MIN` minutos (acordam com "Hi ESP") |
+| Fechados, com "zZ" | Sem uso por `EYES_SLEEP_MIN` minutos (acordam com "Hi ESP") |
 | Arregalados | "Hi ESP" detectado |
 | Atentos, com ondas dos lados | Ouvindo a pergunta |
 | Olhando para cima, com pontinhos | Pensando (esperando o Gemini) |

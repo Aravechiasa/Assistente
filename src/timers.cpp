@@ -230,24 +230,6 @@ bool timersNext(TimerKind kind, char *label, size_t len, int32_t &left) {
   return found;
 }
 
-bool timersShort(char *buf, size_t len) {
-  time_t now = time(nullptr);
-  int next = -1;
-  for (int i = 0; i < TIMER_MAX; i++) {
-    if (!list[i].used || (list[i].when && !clockOk(now))) continue;
-    int32_t showMin = list[i].kind == KIND_TIMER ? TIMER_SHOW_MIN : REMINDER_SHOW_MIN;
-    if (remainingS(i, now) > showMin * 60) continue;  // ainda longe: não ocupa a tela
-    if (next < 0 || remainingS(i, now) < remainingS(next, now)) next = i;
-  }
-  if (next < 0) return false;
-  int32_t s = max(remainingS(next, now), (int32_t)0);
-  char name[9];
-  strlcpy(name, toAscii(list[next].label).c_str(), sizeof(name));  // nome curto para caber no OLED
-  if (s >= 3600) snprintf(buf, len, "%s %ld:%02ldh", name, (long)(s / 3600), (long)(s / 60 % 60));
-  else           snprintf(buf, len, "%s %ld:%02ld", name, (long)(s / 60), (long)(s % 60));
-  return true;
-}
-
 bool timersTakeExpired(TimerEvent &ev) {
   time_t now = time(nullptr);
   bool ok = clockOk(now);

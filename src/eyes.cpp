@@ -150,25 +150,6 @@ static void drawRings(Adafruit_SSD1306 *o, EyesMood m, EyesMood prev, uint32_t n
   }
 }
 
-// Dormindo: relógio grande no lugar dos olhos (false se a hora ainda não foi sincronizada)
-static bool drawClock(Adafruit_SSD1306 *o) {
-  time_t t = time(nullptr);
-  struct tm tm;
-  localtime_r(&t, &tm);
-  if (tm.tm_year < 120) return false;
-  static const char *days[] = {"domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"};
-  char buf[24];
-  snprintf(buf, sizeof(buf), "%02d:%02d", tm.tm_hour, tm.tm_min);
-  o->setTextSize(3);  // 18 x 24 px por letra
-  o->setCursor((128 - 5 * 18) / 2, 10);
-  o->print(buf);
-  snprintf(buf, sizeof(buf), "%s %02d/%02d", days[tm.tm_wday], tm.tm_mday, tm.tm_mon + 1);
-  o->setTextSize(1);
-  o->setCursor((128 - 6 * strlen(buf)) / 2, 40);
-  o->print(buf);
-  return true;
-}
-
 static void drawSleep(Adafruit_SSD1306 *o, uint32_t now) {
   o->setTextSize(1);
   o->setCursor(110, 0); o->print("z");
@@ -235,9 +216,7 @@ static void eyesTask(void *) {
     const bool rings = style == EYES_RINGS;
     Adafruit_SSD1306 *o = displayEyesBeginFrame();
     if (o) {
-      if (sleeping && drawClock(o)) {
-        // o relógio fica no lugar dos olhos
-      } else if (rings) {
+      if (rings) {
         drawRings(o, m, prev, now, since, lv, look, sleeping);
       } else {
         drawEye(o, 40, true, cur);

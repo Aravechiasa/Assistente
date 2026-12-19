@@ -70,8 +70,6 @@
 
 // Timers, despertadores e lembretes (salvos na memória permanente)
 #define TIMER_MAX          20     // quantos ao mesmo tempo, somando os três (mudar apaga os salvos)
-#define TIMER_SHOW_MIN     600    // timers: contagem no canto do OLED quando faltar até isso (minutos)
-#define REMINDER_SHOW_MIN  5      // lembretes e alarmes: só aparecem no OLED nos últimos minutos
 #define REMINDER_TO_PHONE  1      // 1 = lembretes também vão para o WhatsApp/Telegram
 #define ALARM_RING_S       60     // quanto tempo toca (pare com "Hi ESP" ou BOOT)
 
@@ -102,7 +100,7 @@
 #define PAGE_SHOW_S          40   // tempo do endereço e do código da página no OLED
 
 // Olhos animados no OLED
-#define EYES_STYLE_DEFAULT 1   // 1 = anéis, 0 = blocos; muda por voz ("troque os olhos") e fica salvo
+#define EYES_STYLE_DEFAULT 1   // 1 = anéis, 0 = blocos; muda por voz ("trocar visual") e fica salvo
 #define EYES_SLEEP_MIN    5      // minutos sem uso até os olhos "dormirem" (0 = nunca)
 
 // =====================================================================
@@ -141,8 +139,10 @@
   "lembretes de hoje, as tarefas pendentes nas listas (se houver) e uma ou duas manchetes. " \
   "VOLUME: para 'fala mais alto/baixo' ou 'volume X' use acao=volume e nivel de 1 a 10 " \
   "(o volume atual vem junto com a pergunta; mais alto/baixo = mudar 2 niveis). " \
-  "OLHOS: para 'troque os olhos' ou 'muda os olhos' (os seus olhos na tela) use acao=trocar_olhos, rotulo vazio e responda " \
-  "apenas 'Pronto, troquei os olhos.'; se ele disser qual quer, rotulo=anel (redondos) ou blocos (cheios, quadrados, antigos). " \
+  "VISUAL: para 'trocar visual', 'muda o visual' ou 'troque os olhos' (os seus, na tela) use acao=trocar_olhos, rotulo vazio e responda " \
+  "apenas 'Pronto, troquei o visual.'; se ele disser qual quer, rotulo=anel (redondos) ou blocos (cheios, quadrados, antigos, classico). " \
+  "No audio, 'olhos' soa como 'oleos': um pedido curto como 'trocar oleos' e este comando, e nao um item de lista " \
+  "(a menos que ele peca para anotar ou lembrar). " \
   "ENCERRAR: se o usuario agradecer, se despedir ou disser 'para', 'chega', 'era so isso', use acao=encerrar " \
   "e resposta vazia. " \
   "LISTAS: para 'anota/coloca X na lista de Y' use acao=lista_adicionar, lista (nome curto, ex.: compras; " \

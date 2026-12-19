@@ -34,11 +34,8 @@ static const size_t ASK_MAX_SAMPLES = (size_t)SAMPLE_RATE * ASK_MAX_SECONDS;
 static int16_t *recBuf = nullptr;
 
 // ---------------------------------------------------------------------
-void updateCorner() {
-  char buf[16];
-  if (!netConnected())      displaySetCorner("sem WiFi");
-  else if (netTime(buf, sizeof(buf))) displaySetCorner(buf);
-  else                      displaySetCorner("WiFi");
+void updateCorner() {  // (a hora fica só na tela 2)
+  displaySetCorner(netConnected() ? "" : "sem WiFi");
 }
 
 void sadTone()  { audioPlayTone(440, 150); audioPlayTone(330, 220); }
@@ -144,9 +141,26 @@ struct DumpAtEnd {  // envia ao sair de askAssistant (depois da resposta, para n
 };
 #endif
 
-// Mostra a resposta em texto no OLED, página por página (quando a voz não está disponível).
+static bool buttonDown() { return digitalRead(PIN_BUTTON) == LOW; }
+
+// Mostra a resposta em texto (quando a voz não está disponível ou para confirmar uma ação).
+// Vai para a tela 2, e os olhos continuam na tela 1; sem a tela 2, usa a tela 1, página por página.
 // Cada página fica o tempo de leitura; tocar no BOOT passa para a próxima.
 static void showTextReply(const String &reply, const char *title = "Resposta (sem voz)", bool quick = false) {
+  if (SCREEN2_TALK && screen2Available()) {  // (o texto já foi enviado por screen2Talk)
+    uint32_t t0 = millis();
+    while (buttonDown()) delay(10);
+    while (screen2TalkLeft() > 0 && !(quick && millis() - t0 > 2000)) {
+      if (buttonDown()) {
+        delay(30);
+        while (buttonDown()) delay(10);
+        if (quick) return;
+        screen2TalkSkip();
+      }
+      delay(20);
+    }
+    return;
+  }
   int pages = displayTextPages(reply.c_str());
   for (int p = 0; p < pages; p++) {
     displayText(title, reply.c_str(), p);
@@ -196,7 +210,6 @@ static void onVoiceStart() {  // chamada pela tarefa de reprodução no primeiro
   eyesSet(EYES_TALK);
 }
 
-static bool buttonDown() { return digitalRead(PIN_BUTTON) == LOW; }
 static bool buttonUp() { return !buttonDown(); }
 
 static SpeakEnd speak(const String &text) {
@@ -204,6 +217,7 @@ static SpeakEnd speak(const String &text) {
   if (voiceOff) {
     Serial.println("Assistente:  cota da voz esgotada, resposta so em texto");
     audioPlayTone(1400, 60); delay(60); audioPlayTone(1400, 60);
+    eyesSet(EYES_IDLE);
     showTextReply(text);
     return SPEAK_DONE;
   }
@@ -226,6 +240,7 @@ static SpeakEnd speak(const String &text) {
       voiceOffSince = millis();
     }
     audioPlayTone(1400, 60); delay(60); audioPlayTone(1400, 60);
+    eyesSet(EYES_IDLE);
     showTextReply(text);
     return SPEAK_DONE;
   }
@@ -319,6 +334,28 @@ static String timerProblem(TimerResult e) {
   }
 }
 
+// "Trocar visual" ou "trocar olhos". "Olhos" costuma ser entendido como "trocar óleos": reconhece o pedido curto, sem depender do Gemini
+static bool asksNewEyes(const String &question) {
+  String q = toAscii(question.c_str());
+  q.toLowerCase();
+  for (size_t i = 0; i < q.length(); i++) if (!isalpha((uint8_t)q[i])) q[i] = ' ';
+  int words = 0;
+  bool verb = false, eyes = false;
+  for (int i = 0, n = q.length(); i < n;) {
+    if (q[i] == ' ') { i++; continue; }
+    int end = q.indexOf(' ', i);
+    if (end < 0) end = n;
+    String w = q.substring(i, end);
+    i = end;
+    words++;
+    if (w.startsWith("anot") || w.startsWith("lembr") || w == "lista" || w == "nao") return false;
+    if (w.startsWith("troc") || w.startsWith("troqu") || w == "muda" || w == "mude" || w == "mudar") verb = true;
+    else if (w == "olho" || w == "olhos" || w == "oleo" || w == "oleos" || w == "visual") eyes = verb;
+    else if (eyes) return false;  // "trocar óleo do carro" é outro assunto
+  }
+  return eyes && words <= 6;
+}
+
 // Executa a ação pedida pelo Gemini. Se não der certo, troca a resposta pelo motivo.
 static void applyAction(GeminiReply &r) {
   if (r.label.isEmpty() && (r.action == "timer" || r.action == "alarme" || r.action == "lembrete"))
@@ -380,7 +417,7 @@ static void applyAction(GeminiReply &r) {
   } else if (r.action == "trocar_olhos") {
     String want = toAscii(r.label.c_str());
     want.toLowerCase();
-    EyesStyle style = want.startsWith("ane") ? EYES_RINGS : want.startsWith("bloco") ? EYES_BLOCKS
+    EyesStyle style = want.startsWith("ane") ? EYES_RINGS : want.startsWith("bloco") || want.startsWith("class") || want.startsWith("quadr") ? EYES_BLOCKS
                       : eyesStyle() == EYES_RINGS ? EYES_BLOCKS : EYES_RINGS;
     eyesSetStyle(style);
     cfg.putUChar("olhos", style);
@@ -404,6 +441,7 @@ static void confirmAction(const String &text, bool done) {
   }
   if (done) { audioPlayTone(988, 80); audioPlayTone(1319, 140); }
   else      sadTone();
+  eyesSet(done ? EYES_IDLE : EYES_SAD);
   if (pageWanted) return;  // o endereço da página aparece logo em seguida
   showTextReply(text, done ? "Feito" : "Nao deu certo", true);
 }
@@ -494,6 +532,14 @@ static Turn askOnce(bool followUp, uint32_t noSpeechMs) {
     Serial.printf("  acao:      %s (segundos %d, data \"%s\", hora \"%s\", dias 0x%02x, rotulo \"%s\", nivel %d)\n",
                   r.action.c_str(), r.seconds, r.date.c_str(), r.time.c_str(), r.days, r.label.c_str(), r.level);
 
+  if (r.action != "trocar_olhos" && asksNewEyes(r.question)) {
+    Serial.println("Assistente:  entendido como \"trocar visual\"");
+    r.action = "trocar_olhos";
+    r.label = "";
+    r.text = "Pronto, troquei o visual.";
+    r.followUp = false;
+  }
+
   // Continuação que não era para o assistente (outra pessoa, TV): volta a esperar o "Hi ESP", sem falar
   if (r.action == "ignorar") {
     Serial.println("Assistente:  fala nao dirigida a ele, ignorada");
@@ -517,7 +563,10 @@ static Turn askOnce(bool followUp, uint32_t noSpeechMs) {
   rememberTurn(r.question.length() ? r.question : String("(pergunta em audio)"), r.text);
   lastTalk = millis();
   if (r.action == "volume" && done) screen2TalkEnd(true);  // a barra de volume já mostra o resultado
-  else if (SCREEN2_TALK) screen2Talk(r.question, r.text);
+  else if (SCREEN2_TALK) {
+    bool confirms = !CONFIRM_SPOKEN && r.action != "nenhuma" && !r.followUp;
+    screen2Talk(r.question, r.text, !confirms ? "Resposta" : done ? "Feito" : "Nao deu certo");
+  }
   if (r.action == "trocar_olhos") {  // a confirmação são os próprios olhos novos, sem texto por cima
     speechEndAt = 0;
     eyesSet(EYES_IDLE);
@@ -587,8 +636,7 @@ void afterConnect() {
   Serial.printf("Celular:     %s\n", phoneConfigured() ? phoneService() : "nao configurado (CALLMEBOT_* ou TELEGRAM_BOT_TOKEN no secrets.h)");
 
   char footer[44];
-  snprintf(footer, sizeof(footer), "%s\nInternet %s  %s", ip.c_str(),
-           httpsOk ? "OK" : "X", timeOk ? t : "--:--");
+  snprintf(footer, sizeof(footer), "%s\nInternet %s", ip.c_str(), httpsOk ? "OK" : "X");
   displayStatus("Wi-Fi OK", footer);
   if (httpsOk) { audioPlayTone(988, 90); audioPlayTone(1319, 140); }
   delay(2000);
@@ -669,7 +717,6 @@ void setup() {
 // ---------------------------------------------------------------------
 //  Lembrete: bipes, fala o texto e manda para o celular
 // ---------------------------------------------------------------------
-static bool reminderNote = false;     // "lembrete!" no canto do OLED até alguém usar o assistente
 static String phonePending;           // mensagem que não saiu: tenta de novo a cada minuto
 static int phoneTries = 0;
 static uint32_t phoneLastTry = 0;
@@ -700,8 +747,9 @@ static void announceReminder(const TimerEvent &ev) {
                         : "Lembrete: " + String(ev.label) + ".";
 
   eyesSet(EYES_ALARM);
+  screen2Reminder(ev.label);  // fica junto da hora até alguém usar o assistente
+  if (SCREEN2_TALK) screen2Talk("", text, "Lembrete");
   for (int i = 0; i < 3; i++) { audioPlayTone(1319, 120); audioPlayTone(1760, 180); delay(350); }
-  reminderNote = true;
 #if REMINDER_TO_PHONE
   if (phoneConfigured()) {
     phonePending += (phonePending.length() ? "\n" : "") + text;
@@ -711,7 +759,8 @@ static void announceReminder(const TimerEvent &ev) {
   SpeakEnd end = SPEAK_DONE;
   if (netConnected()) end = speak(text);
   else                showTextReply(text, "Lembrete");
-  if (end == SPEAK_CUT_WAKE && recBuf) askAssistant();
+  if (end == SPEAK_CUT_WAKE && recBuf) { screen2Reminder(""); askAssistant(); }
+  screen2TalkEnd(false);
   eyesSet(EYES_IDLE);
   wakeReset();
 }
@@ -725,6 +774,7 @@ static char ringLabel[64] = "";
 
 static void stopRinging(const char *why) {
   ringing = false;
+  screen2Ringing("", "");
   Serial.printf("Timer:       \"%s\" parado (%s)\n", ringLabel, why);
   eyesSet(EYES_IDLE);
 }
@@ -738,6 +788,7 @@ static void serviceTimers() {
     ringStart = millis();
     lastBeep = 0;
     Serial.printf("Timer:       \"%s\" tocando%s\n", ringLabel, ev.late ? " (venceu com a placa desligada)" : "");
+    screen2Ringing(ev.kind == KIND_ALARM ? "Alarme" : "Timer", ringLabel);
     eyesSet(EYES_ALARM);
   }
   if (!ringing) return;
@@ -746,16 +797,6 @@ static void serviceTimers() {
     lastBeep = millis();
   }
   if (millis() - ringStart > ALARM_RING_S * 1000UL) stopRinging("tempo esgotado");
-}
-
-// Textinho no canto inferior do OLED: timer tocando > sem Wi-Fi > próximo timer
-static void updateNote(bool connected) {
-  char buf[16] = "";
-  if (ringing) snprintf(buf, sizeof(buf), "%.14s!", toAscii(ringLabel).c_str());
-  else if (reminderNote) strcpy(buf, "lembrete!");
-  else if (!connected) strcpy(buf, "sem WiFi");
-  else timersShort(buf, sizeof(buf));
-  eyesNote(buf);
 }
 
 static uint32_t pageSince = 0;  // a tela "Pagina" está aparecendo desde... (0 = não está)
@@ -809,7 +850,7 @@ void loop() {
       return;
     }
     Serial.println("Assistente:  \"Hi ESP\" detectado");
-    reminderNote = false;
+    screen2Reminder("");
     eyesSet(EYES_WAKE);
     if (recBuf) askAssistant();
     afterTalk();
@@ -836,7 +877,7 @@ void loop() {
 
   if (millis() - lastCorner > 1000) {
     updateCorner();
-    updateNote(connected);
+    eyesNote(connected ? "" : "sem WiFi");  // único texto junto dos olhos
     lastCorner = millis();
   }
   // Google Agenda: só baixa se passou o prazo ou se o link acabou de ser salvo na página
@@ -857,7 +898,7 @@ void loop() {
     return;
   }
   if (digitalRead(PIN_BUTTON) == LOW) {
-    reminderNote = false;
+    screen2Reminder("");
     uint32_t t0 = millis();
     bool longShown = false;
     while (digitalRead(PIN_BUTTON) == LOW) {

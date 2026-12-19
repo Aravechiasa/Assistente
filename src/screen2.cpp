@@ -74,20 +74,22 @@ static void drawWeather(int degrees, int rain, int y, int shift) {
   oled.print(r);
 }
 
-static void drawClock(const struct tm &tm, bool haveWeather, int degrees, int rain) {
+static void drawClock(const struct tm &tm, const String &reminder, bool haveWeather, int degrees, int rain) {
   static const char *shortDays[] = {"dom", "seg", "ter", "qua", "qui", "sex", "s\xA0" "b"};  // \xA0 = á, \x87 = ç
   static const char *days[] = {"domingo", "segunda", "ter\x87" "a", "quarta", "quinta", "sexta", "s\xA0" "bado"};
   int shift = tm.tm_min % 5 - 2;  // anda uns pontos por minuto, para não marcar a tela
   char txt[24];
   snprintf(txt, sizeof(txt), "%02d%c%02d", tm.tm_hour, tm.tm_sec % 2 ? ' ' : ':', tm.tm_min);
   printCentered(txt, 4, haveWeather ? 0 : 6, shift);
-  snprintf(txt, sizeof(txt), haveWeather ? "%s, %02d/%02d" : "%s %02d/%02d",
+  bool showReminder = reminder.length() && tm.tm_sec / 4 % 2;  // reveza com a data a cada 4 s
+  if (showReminder) snprintf(txt, sizeof(txt), "%.21s", ("Lembrete: " + reminder).c_str());
+  else snprintf(txt, sizeof(txt), haveWeather ? "%s, %02d/%02d" : "%s %02d/%02d",
            (haveWeather ? days : shortDays)[tm.tm_wday], tm.tm_mday, tm.tm_mon + 1);
   if (haveWeather) {
     printCentered(txt, 1, 35, shift);
     drawWeather(degrees, rain, 49, shift);
   } else {
-    printCentered(txt, 2, 46, shift);
+    printCentered(txt, showReminder ? 1 : 2, showReminder ? 50 : 46, shift);
   }
 }
 
@@ -124,8 +126,8 @@ static int printWrapped(const String &txt, int size, int y, int maxLines, bool d
   }
 }
 
-// Compromisso ou lembrete chegando
-static void drawEvent(const char *kind, const String &title, int32_t left, const char *clock) {
+// Compromisso ou lembrete chegando, ou timer tocando
+static void drawEvent(const char *kind, const String &title, const char *foot, const char *clock) {
   oled.setTextSize(1);
   oled.setCursor(0, 0);
   oled.print(kind);
@@ -134,8 +136,6 @@ static void drawEvent(const char *kind, const String &title, int32_t left, const
   String txt = toAscii(title.c_str());
   if (printWrapped(txt, 2, 0, 2, false) <= 2) printWrapped(txt, 2, 15, 2, true);
   else                                        printWrapped(txt, 1, 14, 3, true);
-  char foot[16];
-  snprintf(foot, sizeof(foot), "em %ld s", (long)left);
   printCentered(foot, 1, 55, 0);
 }
 
@@ -143,16 +143,18 @@ static void drawEvent(const char *kind, const String &title, int32_t left, const
 //  Conversa em texto
 // ---------------------------------------------------------------------
 static std::mutex talkLock;  // escrita pelo programa principal, lida pela tarefa da tela
-static String talkQuestion, talkAnswer;
+static String talkQuestion, talkAnswer, talkTitle;
+static String ringTitle, ringText, reminderText;
 static uint32_t talkAt = 0, talkEndAt = 0;
 static bool talkOn = false, talkEnded = false;
 
-void screen2Talk(const String &question, const String &answer) {
+void screen2Talk(const String &question, const String &answer, const char *title) {
   std::lock_guard<std::mutex> guard(talkLock);
   talkQuestion = toAscii(question.c_str());
   talkAnswer = toAscii(answer.c_str());
   talkQuestion.trim();
   talkAnswer.trim();
+  talkTitle = title;
   talkAt = millis();
   talkOn = true;
   talkEnded = false;
@@ -199,54 +201,99 @@ static void drawTalkPage(const char *title, const std::vector<String> &lines, in
   }
 }
 
+// Em que ponto do texto estamos
+struct TalkPos {
+  int page;        // -1 = pergunta
+  int pages;
+  uint32_t here;   // quanto falta nesta página (ms)
+  uint32_t total;  // quanto falta até o fim da última (ms)
+};
+
+static TalkPos locate(const String &question, const std::vector<String> &lines, uint32_t elapsed) {
+  TalkPos p = {-2, max(1, ((int)lines.size() + TALK_ROWS - 1) / TALK_ROWS), 0, 0};
+  for (int page = question.length() ? -1 : 0; page < p.pages; page++) {
+    uint32_t ms;
+    if (page < 0) {
+      ms = constrain(question.length() * 45, 1500u, 3000u);
+    } else {  // o tempo aproximado de a página ser falada
+      uint32_t chars = 0;
+      for (int i = page * TALK_ROWS; i < (page + 1) * TALK_ROWS && i < (int)lines.size(); i++) chars += lines[i].length() + 1;
+      ms = max(chars * 65, (uint32_t)2500);
+    }
+    uint32_t left = elapsed < ms ? ms - elapsed : 0;
+    elapsed -= ms - left;
+    if (p.page == -2 && (left || page == p.pages - 1)) {  // a última espera a conversa acabar
+      p.page = page;
+      p.here = left;
+    }
+    p.total += left;
+  }
+  return p;
+}
+
+bool screen2Available() { return address != 0; }
+
+uint32_t screen2TalkLeft() {
+  std::lock_guard<std::mutex> guard(talkLock);
+  return talkOn ? locate(talkQuestion, splitLines(talkAnswer), millis() - talkAt).total : 0;
+}
+
+void screen2TalkSkip() {
+  std::lock_guard<std::mutex> guard(talkLock);
+  if (talkOn) talkAt -= locate(talkQuestion, splitLines(talkAnswer), millis() - talkAt).here;
+  redraw = true;
+}
+
+void screen2Ringing(const char *title, const char *label) {
+  std::lock_guard<std::mutex> guard(talkLock);
+  ringTitle = title;
+  ringText = label;
+  redraw = true;
+}
+
+void screen2Reminder(const char *label) {
+  std::lock_guard<std::mutex> guard(talkLock);
+  reminderText = toAscii(label);
+  redraw = true;
+}
+
+static bool drawRinging(const char *clock) {
+  String title, text;
+  {
+    std::lock_guard<std::mutex> guard(talkLock);
+    title = ringTitle;
+    text = ringText;
+  }
+  if (title.isEmpty()) return false;
+  drawEvent(title.c_str(), text, "Hi ESP = parar", clock);
+  return true;
+}
+
 // Desenha a pergunta ou a página da resposta que está na vez. false = não há conversa
 static bool drawTalk(const char *clock) {
-  String question, answer;
-  uint32_t at, endAt;
-  bool ended;
+  String question, title;
+  std::vector<String> lines;
+  TalkPos pos;
   {
     std::lock_guard<std::mutex> guard(talkLock);
     if (!talkOn) return false;
     question = talkQuestion;
-    answer = talkAnswer;
-    at = talkAt;
-    endAt = talkEndAt;
-    ended = talkEnded;
-  }
-  uint32_t nowMs = millis(), elapsed = nowMs - at;
-
-  if (question.length()) {
-    uint32_t ms = constrain(question.length() * 45, 1500u, 3000u);
-    if (elapsed < ms) {
-      std::vector<String> lines = splitLines(question);
-      if ((int)lines.size() > TALK_ROWS) lines[TALK_ROWS - 1] = lines[TALK_ROWS - 1].substring(0, 18) + "...";
-      drawTalkPage("Voce disse", lines, 0, clock);
-      return true;
+    title = talkTitle;
+    lines = splitLines(talkAnswer);
+    pos = locate(question, lines, millis() - talkAt);
+    if (talkEnded && pos.total == 0 && millis() - talkEndAt >= 2000) {
+      talkOn = false;
+      return false;
     }
-    elapsed -= ms;
   }
-
-  std::vector<String> lines = splitLines(answer);
-  int pages = max(1, ((int)lines.size() + TALK_ROWS - 1) / TALK_ROWS);
-  int page = 0;
-  for (;; page++) {  // cada página fica o tempo aproximado de ser falada
-    uint32_t chars = 0;
-    for (int i = page * TALK_ROWS; i < (page + 1) * TALK_ROWS && i < (int)lines.size(); i++) chars += lines[i].length() + 1;
-    uint32_t ms = max(chars * 65, (uint32_t)2500);
-    if (page == pages - 1) {  // a última espera a conversa acabar
-      if (ended && elapsed >= ms && nowMs - endAt >= 2000) {
-        std::lock_guard<std::mutex> guard(talkLock);
-        if (talkAt == at) talkOn = false;  // (não apaga uma conversa que acabou de chegar)
-        return false;
-      }
-      break;
-    }
-    if (elapsed < ms) break;
-    elapsed -= ms;
+  if (pos.page < 0) {
+    lines = splitLines(question);
+    if ((int)lines.size() > TALK_ROWS) lines[TALK_ROWS - 1] = lines[TALK_ROWS - 1].substring(0, 18) + "...";
+    drawTalkPage("Voce disse", lines, 0, clock);
+    return true;
   }
-  char title[16] = "Resposta";
-  if (pages > 1) snprintf(title, sizeof(title), "Resposta %d/%d", page + 1, pages);
-  drawTalkPage(title, lines, page, clock);
+  if (pos.pages > 1) title += " " + String(pos.page + 1) + "/" + pos.pages;
+  drawTalkPage(title.c_str(), lines, pos.page, clock);
   return true;
 }
 
@@ -293,7 +340,9 @@ static void draw() {
   int32_t left;
   oled.clearDisplay();
 
-  // 1) compromisso ou lembrete nos últimos segundos; 2) volume; 3) conversa; 4) timer; 5) relógio
+  // 1) timer tocando; 2) compromisso ou lembrete nos últimos segundos; 3) volume; 4) conversa;
+  // 5) timer contando; 6) relógio
+  if (drawRinging(clock)) { oled.display(); return; }
   if (clockOk) {
     time_t when;
     String title;
@@ -306,7 +355,9 @@ static void draw() {
       kind = "Lembrete";
     }
     if (best <= EVENT_SHOW_S) {
-      drawEvent(kind, title, best, clock);
+      char foot[16];
+      snprintf(foot, sizeof(foot), "em %ld s", (long)best);
+      drawEvent(kind, title, foot, clock);
       oled.display();
       return;
     }
@@ -321,7 +372,12 @@ static void draw() {
   } else {
     int degrees = 0, rain = 0;
     bool haveWeather = weatherNow(degrees, rain);
-    drawClock(tm, haveWeather, degrees, rain);
+    String note;
+    {
+      std::lock_guard<std::mutex> guard(talkLock);
+      note = reminderText;
+    }
+    drawClock(tm, note, haveWeather, degrees, rain);
   }
   oled.display();
 }

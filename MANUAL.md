@@ -1,6 +1,6 @@
 # Manual do Assistente de Voz (ESP32-S3)
 
-> **Versão do manual:** 3 — 19/12/2026
+> **Versão do manual:** 4 — 19/12/2026
 > Este manual acompanha o desenvolvimento: a cada funcionalidade nova, ele é atualizado junto com o código
 > e a mudança é registrada no [Histórico de alterações](#13-histórico-de-alterações), no fim.
 > Detalhes técnicos de montagem e de cada fase estão no [README](README.md).
@@ -105,7 +105,7 @@ As frases são exemplos: pode falar do seu jeito.
 
 ### 4.4 Timers
 - "Me avisa em 10 minutos pra tirar o bolo", "Quanto falta pro bolo?", "Cancela o timer do bolo".
-- Quando acaba: bipes e olhos arregalados por até 1 minuto. O próximo timer aparece no canto da tela.
+- Quando acaba: bipes e olhos agitados por até 1 minuto, com o nome do timer na segunda tela.
 
 ### 4.5 Despertadores (alarmes)
 - "Me acorda às 6 e meia", "Me acorda de segunda a sexta às 6h30", "Todo dia às 22h toca o alarme do remédio".
@@ -116,7 +116,7 @@ As frases são exemplos: pode falar do seu jeito.
   "Toda terça às 19h me lembra de levar o lixo". Sem hora, ele pergunta.
 - Na hora: bipes, ele **fala** o lembrete e **manda para o seu WhatsApp**.
 - "O que era o lembrete?" repete o último. "Cancela o lembrete do dentista" apaga.
-- Na tela, lembretes e alarmes só aparecem nos **últimos 5 minutos**.
+- Na segunda tela, o lembrete aparece nos **últimos 30 segundos** e, depois do aviso, fica revezando com a data até você usar o assistente.
 - Ficam salvos: se a placa estiver desligada na hora, ela avisa como **atrasado** quando ligar.
 - Até **20 avisos** somando timers, alarmes e lembretes.
 
@@ -158,13 +158,13 @@ Perguntas, o resumo do dia e os lembretes na hora continuam falados. Para voltar
 
 **Olhos**
 
-Há dois estilos: **anéis** (redondos) e **blocos** (cheios). Diga **"troque os olhos"** para alternar, ou peça
-"olhos em anel" / "olhos em blocos". A escolha fica salva, mesmo desligando a placa.
+Há dois estilos: **anéis** (redondos) e **blocos** (cheios). Diga **"trocar visual"** (ou "trocar olhos") para alternar,
+ou peça "visual anel" / "visual clássico". A escolha fica salva, mesmo desligando a placa.
 
 | Quando | Anéis | Blocos |
 |---|---|---|
 | Pronto, esperando | Piscam (às vezes só um) e olham em volta | Piscam e olham em volta |
-| 5 min sem uso | Relógio grande com "zZ" (acordam com "Hi ESP") | Igual |
+| 5 min sem uso | Fechados, com "zZ" (acordam com "Hi ESP") | Igual |
 | "Hi ESP" detectado | Pulam e ficam grandes | Arregalados |
 | Ouvindo a pergunta | O anel engrossa com a sua voz | Atentos, com ondas dos lados |
 | Pensando (esperando o Gemini) | Anel girando, como "carregando" | Olham para cima, com pontinhos |
@@ -187,7 +187,8 @@ Há dois estilos: **anéis** (redondos) e **blocos** (cheios). Diga **"troque os
 | Dois bips curtos iguais | A resposta vai aparecer **em texto** (sem voz) |
 | Três pares de bips agudos | Chegou a hora de um lembrete |
 
-**Textos no canto da tela:** a hora (em cima); "sem WiFi", o próximo timer ou "lembrete!" (embaixo).
+**Tela dos olhos:** não mostra hora nem atividades; isso fica só na segunda tela. Aparecem nela apenas "sem WiFi",
+os avisos de conexão, o endereço da página e os erros.
 
 **Segunda tela (informações):**
 
@@ -196,6 +197,8 @@ Há dois estilos: **anéis** (redondos) e **blocos** (cheios). Diga **"troque os
 | Normal | Hora grande, dia e data, temperatura de agora e, ao lado da gotinha, a chance de chuva de hoje |
 | Conversando | Primeiro **o que ele entendeu** ("Voce disse"), depois a **resposta em texto**, em páginas, enquanto a voz fala. Fica até a conversa acabar. Sem acentos |
 | Volume mudou (por voz ou pela página) | Número e barra do volume, por 3 segundos |
+| Timer ou alarme tocando | O nome e "Hi ESP = parar" |
+| Sem voz, ou confirmando uma ação | O texto da resposta, ou "Feito" / "Nao deu certo" com o motivo. O **BOOT** passa a página |
 | Timer ligado | Contagem regressiva grande, com o nome e a hora em cima. Com vários, o que vence primeiro |
 | Últimos 30 s antes de um compromisso da agenda ou lembrete | O título e quantos segundos faltam. Tem prioridade sobre o resto |
 
@@ -385,7 +388,6 @@ Todos ficam em **`include/config.h`**. Depois de mudar, grave de novo na placa (
 | `VOLUME_DEFAULT` | 8 | Volume inicial (depois muda por voz) |
 | `GEMINI_VOICE` | Kore | Voz (Puck, Charon, Aoede, Leda, Orus...) |
 | `WEATHER_CITY`, `WEATHER_LAT`, `WEATHER_LON` | Ibitinga | Cidade da previsão |
-| `REMINDER_SHOW_MIN` | 5 | Minutos antes em que lembretes e alarmes aparecem na tela |
 | `EVENT_SHOW_S` | 30 | Segundos antes em que o compromisso ou lembrete aparece na segunda tela |
 | `NIGHT_START_H`, `NIGHT_END_H` | 22 / 6 | Horário do brilho reduzido nas duas telas (horas iguais = nunca) |
 | `NIGHT_BRIGHTNESS` | 0 | Brilho à noite, de 0 (mínimo) a 255 |
@@ -452,3 +454,4 @@ Ao criar uma funcionalidade nova, atualize as seções afetadas e acrescente uma
 | 17/12/2026 | 1 | Primeira versão: todas as funcionalidades até aqui, ícone na tela inicial, chaves e arquivos. Inclui confirmações sem voz, filtro de vozes ao fundo, voz em pedaços, conhecimento geral e app na tela inicial. |
 | 19/12/2026 | 2 | Segunda tela OLED: hora, data, previsão do tempo, pergunta e resposta em texto, barra de volume, brilho menor à noite, contagem do timer e compromisso ou lembrete nos últimos 30 s. |
 | 19/12/2026 | 3 | Olhos em anel, com animações próprias, e o comando de voz "troque os olhos". Brilho menor à noite também na tela dos olhos. Trocar um item por outro na lista passa a funcionar. |
+| 19/12/2026 | 4 | Hora, timers, lembretes e respostas em texto saíram da tela dos olhos e ficam só na segunda tela. Comando "trocar visual", e "trocar olhos" entendido mesmo quando soa como "trocar óleos". |
