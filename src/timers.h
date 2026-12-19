@@ -40,5 +40,6 @@ bool timersGet(int i, TimerInfo &info);
 bool timersRemove(int i, const char *label);  // só remove se ainda for o aviso com esse nome
 
 String timersDescribe();                     // texto para o Gemini
+bool timersNext(TimerKind kind, char *label, size_t len, int32_t &left);  // o que vence primeiro (segundos)
 bool timersShort(char *buf, size_t len);     // texto curto para o OLED (o próximo, se estiver perto)
 bool timersTakeExpired(TimerEvent &ev);      // se algum venceu: entrega e remove (ou marca a próxima repetição)

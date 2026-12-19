@@ -15,6 +15,7 @@
 #include "config.h"
 #include "audio.h"
 #include "display.h"
+#include "screen2.h"
 #include "net.h"
 #include "gemini.h"
 #include "wake.h"
@@ -177,7 +178,10 @@ static int volumeLevel = VOLUME_DEFAULT;
 static void setVolume(int level, bool save) {
   volumeLevel = constrain(level, 1, 10);
   audioSetVolume(volumeLevel / 10.0f);
-  if (save) cfg.putUChar("vol", volumeLevel);
+  if (save) {
+    cfg.putUChar("vol", volumeLevel);
+    screen2Volume(volumeLevel);
+  }
 }
 
 // ---------------------------------------------------------------------
@@ -497,6 +501,8 @@ static Turn askOnce(bool followUp, uint32_t noSpeechMs) {
   bool done = r.text == planned;  // quando não dá certo, applyAction troca o texto pelo motivo
   rememberTurn(r.question.length() ? r.question : String("(pergunta em audio)"), r.text);
   lastTalk = millis();
+  if (r.action == "volume" && done) screen2TalkEnd(true);  // a barra de volume já mostra o resultado
+  else if (SCREEN2_TALK) screen2Talk(r.question, r.text);
   if (!CONFIRM_SPOKEN && r.action != "nenhuma" && !r.followUp) {  // (se ele fez uma pergunta a você, fala)
     confirmAction(r.text, done);
     return pageWanted ? TURN_END : TURN_DONE;
@@ -522,6 +528,7 @@ void askAssistant() {
     else
       break;
   }
+  screen2TalkEnd(t == TURN_END);
   geminiRelease();
 }
 
@@ -599,6 +606,7 @@ void setup() {
   Serial.printf("OLED:        %s\n", dispOk ? "OK" : "FALHOU (verifique SDA/SCL/endereco)");
   displayStatus("Iniciando");
   eyesBegin();
+  Serial.printf("Tela 2:      %s\n", screen2Begin() ? "OK" : "nao encontrada (verifique os fios: SDA 17, SCL 18)");
 
   bool micOk = audioBeginMic();
   bool spkOk = audioBeginSpeaker();

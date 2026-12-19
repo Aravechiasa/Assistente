@@ -15,6 +15,7 @@ static const char *URL =
 static String summary;
 static uint32_t lastOk = 0;
 static bool haveData = false;
+static volatile int nowDegrees = 0, rainToday = 0;  // lidos pela tarefa da tela 2
 
 // Códigos WMO -> descrição curta
 static const char *describe(int c) {
@@ -92,6 +93,8 @@ bool weatherUpdate(bool force) {
   }
   s += ".";
 
+  nowDegrees = lroundf(cur["temperature_2m"].as<float>());
+  rainToday = d["precipitation_probability_max"][0].as<int>();
   summary = s;
   haveData = true;
   lastOk = millis();
@@ -100,3 +103,10 @@ bool weatherUpdate(bool force) {
 }
 
 const String &weatherSummary() { return summary; }
+
+bool weatherNow(int &degrees, int &rain) {
+  if (!haveData || millis() - lastOk > 3 * 3600000UL) return false;
+  degrees = nowDegrees;
+  rain = rainToday;
+  return true;
+}

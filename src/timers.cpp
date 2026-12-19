@@ -216,6 +216,20 @@ String timersDescribe() {
   return s;
 }
 
+bool timersNext(TimerKind kind, char *label, size_t len, int32_t &left) {
+  time_t now = time(nullptr);
+  bool found = false;
+  for (int i = 0; i < TIMER_MAX; i++) {
+    if (!list[i].used || list[i].kind != kind || (list[i].when && !clockOk(now))) continue;
+    int32_t s = max(remainingS(i, now), (int32_t)0);
+    if (found && s >= left) continue;
+    found = true;
+    left = s;
+    strlcpy(label, list[i].label, len);
+  }
+  return found;
+}
+
 bool timersShort(char *buf, size_t len) {
   time_t now = time(nullptr);
   int next = -1;

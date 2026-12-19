@@ -22,6 +22,7 @@ bool calendarSetUrl(const String &url);      // "" apaga; false = não é um lin
 bool calendarUpdate(bool force = false);     // baixa de novo se passou CALENDAR_REFRESH_MIN
 const char *calendarStatus();                // "ok", "nao configurada" ou o motivo da falha
 const std::vector<CalEvent> &calendarEvents();
+bool calendarNext(time_t now, time_t &when, String &title);  // próximo com hora marcada (pode ser chamada de outra tarefa)
 String calendarDescribe();                   // texto para o Gemini
 String calendarWhen(const CalEvent &e);      // "terca 08/12 14:00 as 15:00"
 

@@ -23,6 +23,15 @@
 #define OLED_WIDTH    128
 #define OLED_HEIGHT   64
 
+// Segunda tela OLED (hora e informações), em fios próprios. O endereço é descoberto sozinho.
+#define PIN_OLED2_SDA 17
+#define PIN_OLED2_SCL 18
+#define EVENT_SHOW_S  30     // compromisso ou lembrete: aparece na tela 2 nos últimos segundos antes da hora
+#define NIGHT_START_H 22     // tela 2 com brilho reduzido a partir desta hora...
+#define NIGHT_END_H   6      // ...até esta (horas iguais = nunca reduz)
+#define NIGHT_BRIGHTNESS 0   // brilho à noite: 0 (mínimo) a 255
+#define SCREEN2_TALK  1      // 1 = a tela 2 mostra a pergunta entendida e a resposta em texto; 0 = não mostra
+
 // Botão — usa o botão BOOT da própria placa (não precisa ligar nada)
 #define PIN_BUTTON    0
 

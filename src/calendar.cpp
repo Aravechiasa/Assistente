@@ -3,6 +3,7 @@
 #include <HTTPClient.h>
 #include <Preferences.h>
 #include <algorithm>
+#include <mutex>
 #include <time.h>
 #include "config.h"
 
@@ -10,6 +11,7 @@ static Preferences prefs;
 static String url;
 static String status = "nao configurada";
 static std::vector<CalEvent> events;
+static std::mutex eventsLock;  // a tela 2 lê a lista em outra tarefa
 
 static const char *DAY_NAMES[] = {"domingo", "segunda", "terca", "quarta", "quinta", "sexta", "sabado"};
 
@@ -322,7 +324,10 @@ bool calendarParseEnd() {
     return a.day != b.day ? a.day < b.day : a.sec < b.sec;
   });
   if (P.found.size() > CALENDAR_MAX_EVENTS) P.found.resize(CALENDAR_MAX_EVENTS);
-  events = P.found;
+  {
+    std::lock_guard<std::mutex> guard(eventsLock);
+    events = P.found;
+  }
   P.found.clear();
   P.changed.clear();
   return true;
@@ -351,7 +356,10 @@ bool calendarSetUrl(const String &text) {
     return false;
   url = u;
   prefs.putString("url", url);
-  events.clear();
+  {
+    std::lock_guard<std::mutex> guard(eventsLock);
+    events.clear();
+  }
   tried = false;  // baixa já na próxima volta do loop
   status = url.length() ? "ainda nao baixada" : "nao configurada";
   return true;
@@ -434,6 +442,26 @@ String calendarWhen(const CalEvent &e) {
     if (e.dur > 0) snprintf(buf + n, sizeof(buf) - n, " as %02d:%02d", (int)(end / 3600), (int)(end / 60 % 60));
   }
   return buf;
+}
+
+bool calendarNext(time_t now, time_t &when, String &title) {
+  std::lock_guard<std::mutex> guard(eventsLock);
+  for (auto &e : events) {  // já estão em ordem de data e hora
+    if (e.allDay) continue;
+    int y, m, d;
+    civilOf(e.day, y, m, d);
+    struct tm at = {};
+    at.tm_year = y - 1900;
+    at.tm_mon = m - 1;
+    at.tm_mday = d;
+    at.tm_sec = e.sec;  // mktime acerta horas e minutos
+    time_t t = mktime(&at);
+    if (t <= now) continue;
+    when = t;
+    title = e.title;
+    return true;
+  }
+  return false;
 }
 
 String calendarDescribe() {

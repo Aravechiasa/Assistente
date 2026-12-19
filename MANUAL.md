@@ -1,6 +1,6 @@
 # Manual do Assistente de Voz (ESP32-S3)
 
-> **Versão do manual:** 1 — 17/12/2026
+> **Versão do manual:** 2 — 19/12/2026
 > Este manual acompanha o desenvolvimento: a cada funcionalidade nova, ele é atualizado junto com o código
 > e a mudança é registrada no [Histórico de alterações](#13-histórico-de-alterações), no fim.
 > Detalhes técnicos de montagem e de cada fase estão no [README](README.md).
@@ -26,6 +26,7 @@
 ## 1. Visão geral
 
 O assistente é uma placa ESP32-S3 com microfone, alto-falante e uma telinha OLED com dois olhos animados.
+Uma segunda telinha mostra a hora, a data, a previsão do tempo, os timers e os compromissos chegando.
 
 - Você chama dizendo **"Hi ESP"** e faz a pergunta ou o pedido.
 - A pergunta vai para o **Google Gemini** (inteligência artificial na nuvem), que entende e responde.
@@ -184,6 +185,30 @@ Perguntas, o resumo do dia e os lembretes na hora continuam falados. Para voltar
 
 **Textos no canto da tela:** a hora (em cima); "sem WiFi", o próximo timer ou "lembrete!" (embaixo).
 
+**Segunda tela (informações):**
+
+| Quando | O que mostra |
+|---|---|
+| Normal | Hora grande, dia e data, temperatura de agora e, ao lado da gotinha, a chance de chuva de hoje |
+| Conversando | Primeiro **o que ele entendeu** ("Voce disse"), depois a **resposta em texto**, em páginas, enquanto a voz fala. Fica até a conversa acabar. Sem acentos |
+| Volume mudou (por voz ou pela página) | Número e barra do volume, por 3 segundos |
+| Timer ligado | Contagem regressiva grande, com o nome e a hora em cima. Com vários, o que vence primeiro |
+| Últimos 30 s antes de um compromisso da agenda ou lembrete | O título e quantos segundos faltam. Tem prioridade sobre o resto |
+
+- Aparece `--:--` até a placa acertar a hora pela internet. Sem previsão recente (3 h), ficam só a hora e a data.
+- Das **22h às 6h** o brilho desta tela diminui sozinho (a dos olhos não muda). Para ajustar: seção 10.
+- A resposta fica visível para quem estiver perto, inclusive a da agenda. Para desligar: `SCREEN2_TALK 0` (seção 10).
+- Compromissos de **dia inteiro** não aparecem, porque não têm hora marcada.
+- Compromisso criado ou mudado em cima da hora pode não aparecer: a agenda é baixada de tempos em tempos.
+- Os números andam uns pontinhos a cada minuto de propósito, para não marcar a tela.
+
+| Pino da tela | Tela 1 (olhos) | Tela 2 (informações) |
+|---|---|---|
+| GND | GND | GND |
+| VCC | 3V3 | 3V3 |
+| SCL | GPIO 9 | GPIO 18 |
+| SDA | GPIO 8 | GPIO 17 |
+
 ---
 
 ## 6. App no celular: a página da placa e o ícone na tela inicial
@@ -319,6 +344,7 @@ Para criar: copie `include/secrets.example.h` para `include/secrets.h`, preencha
 | `gemini.cpp` / `.h` | Envia a pergunta ao Gemini, lê a resposta e a ação, gera a voz em pedaços | **`GEMINI_API_KEY`** |
 | `display.cpp` / `.h` | Telas do OLED: textos, páginas, relógio, medidor | — |
 | `eyes.cpp` / `.h` | Olhos animados | — |
+| `screen2.cpp` / `.h` | Segunda tela: hora, data, previsão, conversa em texto, timer e compromisso chegando | — |
 | `net.cpp` / `.h` | Wi-Fi: redes salvas, portal, login pelo celular, troca automática, hora (NTP) | `WIFI_SSID` (opcional) |
 | `timers.cpp` / `.h` | Timers, alarmes e lembretes guardados na memória | — |
 | `lists.cpp` / `.h` | Listas e anotações guardadas na memória | — |
@@ -356,6 +382,10 @@ Todos ficam em **`include/config.h`**. Depois de mudar, grave de novo na placa (
 | `GEMINI_VOICE` | Kore | Voz (Puck, Charon, Aoede, Leda, Orus...) |
 | `WEATHER_CITY`, `WEATHER_LAT`, `WEATHER_LON` | Ibitinga | Cidade da previsão |
 | `REMINDER_SHOW_MIN` | 5 | Minutos antes em que lembretes e alarmes aparecem na tela |
+| `EVENT_SHOW_S` | 30 | Segundos antes em que o compromisso ou lembrete aparece na segunda tela |
+| `NIGHT_START_H`, `NIGHT_END_H` | 22 / 6 | Horário do brilho reduzido na segunda tela (horas iguais = nunca) |
+| `NIGHT_BRIGHTNESS` | 0 | Brilho à noite, de 0 (mínimo) a 255 |
+| `SCREEN2_TALK` | 1 | 1 = pergunta e resposta em texto na segunda tela; 0 = não mostra |
 | `REMINDER_TO_PHONE` | 1 | 1 = lembretes também vão ao WhatsApp |
 | `EYES_SLEEP_MIN` | 5 | Minutos até os olhos dormirem |
 | `PORTAL_AP_NAME`, `PORTAL_AP_PASS` | Assistente / assistente | Nome e senha da rede de configuração |
@@ -397,6 +427,7 @@ git check-ignore -v include/secrets.h
 | Pergunta cortada no meio | Aumente `ASK_SILENCE_MS` (ex.: 1500) |
 | Responde em texto em vez de falar | Cota de voz do dia acabou: volta por volta das 5h |
 | "Erro Gemini" | Gemini sobrecarregado (tente de novo) ou rede que bloqueia o Gemini (algumas redes de escola): troque de rede |
+| Segunda tela apagada | Confira os fios (SDA 17, SCL 18, 3V3, GND). A placa procura a tela de novo a cada 2 s, sem precisar reiniciar |
 | "HTTP 403" | Chave do Gemini errada ou bloqueada |
 | Voz picotando | Use `VOICE_IN_PIECES 0` ou aproxime a placa do roteador |
 | Página não abre no celular | Celular e placa no mesmo Wi-Fi; tente o IP da tela em vez do nome; redes de escola podem bloquear |
@@ -414,3 +445,4 @@ Ao criar uma funcionalidade nova, atualize as seções afetadas e acrescente uma
 | Data | Versão do manual | O que mudou |
 |---|---|---|
 | 17/12/2026 | 1 | Primeira versão: todas as funcionalidades até aqui, ícone na tela inicial, chaves e arquivos. Inclui confirmações sem voz, filtro de vozes ao fundo, voz em pedaços, conhecimento geral e app na tela inicial. |
+| 19/12/2026 | 2 | Segunda tela OLED: hora, data, previsão do tempo, pergunta e resposta em texto, barra de volume, brilho menor à noite, contagem do timer e compromisso ou lembrete nos últimos 30 s. |
