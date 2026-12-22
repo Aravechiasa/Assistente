@@ -321,10 +321,14 @@ static bool turnOn(String &why) {
   for (uint32_t t = millis(); millis() - t < 12000;) {  // espera ela acordar
     delay(500);
     String w;
-    bool up = connect(w, false) && powerState() == "Active";
+    bool up = connect(w, millis() - t > 4000) && powerState() == "Active";  // depois de 4 s, procura na rede
     sock.stop();
     if (up) { why = ""; return true; }
   }
+  String w;  // não apareceu no endereço antigo: talvez tenha mudado (o sinal de acordar não depende dele)
+  bool up = connect(w) && powerState() == "Active";
+  sock.stop();
+  if (up) { why = ""; return true; }
   why = "Mandei ligar, mas a TV não respondeu.";
   return false;
 }
