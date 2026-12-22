@@ -27,6 +27,13 @@ void eyesSet(EyesMood m) {
   displayEyesActive(true);
 }
 
+void eyesSleepNow() {
+  eyesSet(EYES_IDLE);
+  xSemaphoreTake(mux, portMAX_DELAY);
+  moodSince = millis() - (EYES_SLEEP_MIN * 60000UL + 3000);  // como se estivesse parado há tempo
+  xSemaphoreGive(mux);
+}
+
 void eyesSetStyle(EyesStyle s) { style = s; }
 EyesStyle eyesStyle() { return style; }
 

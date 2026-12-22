@@ -1,6 +1,6 @@
 # Manual do Assistente de Voz (ESP32-S3)
 
-> **Versão do manual:** 7 — 19/12/2026
+> **Versão do manual:** 8 — 22/12/2026
 > Este manual acompanha o desenvolvimento: a cada funcionalidade nova, ele é atualizado junto com o código
 > e a mudança é registrada no [Histórico de alterações](#13-histórico-de-alterações), no fim.
 > Detalhes técnicos de montagem e de cada fase estão no [README](README.md).
@@ -174,6 +174,20 @@ Funciona com TVs LG smart (sistema webOS) ligadas na mesma rede Wi-Fi do assiste
 - A placa procura a TV sozinha na rede, mesmo que o endereço dela mude.
 - Para **ligar**, a placa usa um sinal pela rede. Ela aprende o endereço físico da TV na primeira conexão,
   com a TV ligada.
+
+### 4.14 Modo dormir
+Diga **"Modo dormir"** na hora de deitar. Ele:
+1. Desliga a TV (se estiver ligada).
+2. Fala o primeiro alarme de amanhã, o primeiro compromisso e se vai chover. Ex.: *"Boa noite. Seu primeiro alarme
+   amanhã é às 6 e meia. Primeiro compromisso: reunião na escola, às 14 horas. Amanhã pode chover, 70 por cento de chance."*
+3. Encerra a conversa, e os olhos dormem na hora (chuva Matrix).
+
+- Só as palavras **"modo dormir"** ativam. "Boa noite" e "vou dormir" recebem só um "boa noite": assim uma visita
+  que cumprimenta o assistente não desliga a TV.
+- O resumo é montado pela própria placa, com os alarmes, lembretes, Google Agenda e previsão de verdade.
+- Depois da meia-noite, ele fala do dia que está começando ("Não tem alarme para hoje").
+- Só diz que pode chover com chance de 40% ou mais. A resposta é falada (gasta 1 das 10 falas do dia).
+- Leva uns 10 a 17 s até começar a falar, porque desliga a TV antes.
 
 ---
 
@@ -492,3 +506,4 @@ Ao criar uma funcionalidade nova, atualize as seções afetadas, o [Manual de Fu
 | 19/12/2026 | 6 | Novo [Manual de Funções](MANUAL-FUNCOES.md), separado deste, com cada função do código. |
 | 22/12/2026 | 7 | Controle da TV LG pela rede: ligar, desligar, volume, mudo, apps, entradas, pausa e canal (seção 4.13). |
 | 22/12/2026 | 7.1 | Folha de comandos atualizada (TV, troca de itens na lista, "trocar visual") e o original dela guardado em `docs/comandos.html`. |
+| 22/12/2026 | 8 | Modo dormir (seção 4.14): desliga a TV, fala o alarme, o compromisso e a chuva de amanhã e os olhos dormem. |

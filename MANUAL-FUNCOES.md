@@ -1,6 +1,6 @@
 # Manual de Funções do Assistente (ESP32-S3)
 
-> **Versão:** 2 — 22/12/2026
+> **Versão:** 3 — 22/12/2026
 > Este manual explica **como o programa é feito por dentro**: cada função do código, o que ela faz e em que arquivo está.
 > Para aprender a **usar** o assistente, veja o [Manual geral](MANUAL.md). Para a montagem, veja o [README](README.md).
 
@@ -83,6 +83,7 @@ O Gemini escolhe uma **ação** da lista abaixo, e `applyAction` chama a funçã
 | "Trocar visual", "Troque os olhos" | `trocar_olhos` | `eyesSetStyle`; `asksNewEyes` reforça o entendimento |
 | "Obrigado", "Tchau" | `encerrar` | Encerra a conversa em `askOnce`, sem gastar voz |
 | "Liga a TV", "Abre o YouTube", "Volume da TV em 15" | `tv` | `tvDo` |
+| "Modo dormir" | `dormir` | `sleepText`, `tvDo`, `eyesSleepNow` (só com as palavras "modo dormir") |
 | Conversa de outra pessoa ou TV na continuação | `ignorar` | `askOnce` volta a esperar "Hi ESP", sem falar |
 
 **Sem ser por voz**
@@ -125,6 +126,8 @@ Junta todas as partes. Todas as funções são de uso interno.
 |---|---|
 | `applyAction` | Executa a ação pedida; se não der certo, troca a resposta pelo motivo |
 | `onTvPairing` | A TV pediu permissão: avisa na tela 2 para aceitar pelo controle |
+| `sleepText` | Modo dormir: monta "Boa noite…" com o alarme, o compromisso e a chuva de amanhã |
+| `spokenTime` | Escreve a hora para falar: "às 6 e meia", "às 14 horas" |
 | `confirmAction` | Confirma com som e texto: som subindo = feito; descendo = não deu certo |
 | `asksNewEyes` | Reconhece "trocar visual" ou "trocar olhos", mesmo ouvido como "trocar óleos" |
 | `splitItems` | Separa "leite, café e pão" em três itens |
@@ -297,6 +300,7 @@ Mostra os olhos e as telas de texto, como Wi-Fi, erros e endereço da página.
 | `eyesStyle` | geral | Diz qual é o visual atual |
 | `eyesLevel` | geral | Faz os olhos acompanharem o volume da voz |
 | `eyesNote` | geral | Textinho no canto, como "sem WiFi" |
+| `eyesSleepNow` | geral | Dorme na hora (modo dormir), sem esperar os minutos parado |
 | `eyesTask` | interno | Tarefa que desenha os olhos sem parar, pisca e olha em volta |
 | `drawEye` | interno | Desenha um olho em bloco |
 | `drawRing` | interno | Desenha um olho em anel |
@@ -421,6 +425,7 @@ Só lê a agenda; não cria nem altera compromissos. Busca os próximos `CALENDA
 | `calendarUpdate` | geral | Baixa de novo quando passa o prazo |
 | `calendarEvents` | geral | Lista de compromissos |
 | `calendarNext` | geral | Próximo compromisso com hora marcada, para a tela 2 |
+| `calendarFirstOn` | geral | Primeiro compromisso de um dia (amanhã, no modo dormir) |
 | `calendarWhen` | geral | Escreve quando é: "terça 08/12 14:00 às 15:00" |
 | `calendarDescribe` | geral | Escreve os compromissos em texto, para o Gemini |
 | `calendarParseBegin` | geral | Começa a leitura do arquivo da agenda |
@@ -456,6 +461,7 @@ Usa o serviço gratuito Open-Meteo, sem chave.
 | `weatherUpdate` | geral | Baixa a previsão a cada `WEATHER_REFRESH_MIN` minutos |
 | `weatherSummary` | geral | Previsão em texto, para o Gemini |
 | `weatherNow` | geral | Temperatura e chance de chuva para a tela 2; some se tiver mais de 3 horas |
+| `weatherRainTomorrow` | geral | Chance de chuva amanhã, para o modo dormir |
 | `describe` | interno | Traduz o código do tempo: "nublado", "chuva"… |
 | `weekday` | interno | Dia da semana de uma data |
 
@@ -690,3 +696,4 @@ Ao criar, renomear ou tirar uma função, atualize a tabela do arquivo dela e ac
 |---|---|---|
 | 19/12/2026 | 1 | Primeira versão: todas as funções do código, comandos de voz, tarefas e memória |
 | 22/12/2026 | 2 | Novo `tv.cpp` (TV LG pela rede), `onTvPairing` no `main.cpp` e a gaveta `tv` |
+| 22/12/2026 | 3 | Modo dormir: `sleepText` e `spokenTime` no `main.cpp`, `eyesSleepNow`, `calendarFirstOn` e `weatherRainTomorrow` |

@@ -6,4 +6,5 @@
 
 bool weatherUpdate(bool force = false);  // baixa de novo se passou WEATHER_REFRESH_MIN
 bool weatherNow(int &degrees, int &rain);  // agora e chance de chuva hoje (%); false = sem dados recentes
+bool weatherRainTomorrow(int &rain);       // chance de chuva amanhã (%); false = sem dados recentes
 const String &weatherSummary();          // "" se ainda não conseguiu baixar

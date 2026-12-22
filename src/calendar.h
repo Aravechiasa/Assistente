@@ -23,6 +23,7 @@ bool calendarUpdate(bool force = false);     // baixa de novo se passou CALENDAR
 const char *calendarStatus();                // "ok", "nao configurada" ou o motivo da falha
 const std::vector<CalEvent> &calendarEvents();
 bool calendarNext(time_t now, time_t &when, String &title);  // próximo com hora marcada (pode ser chamada de outra tarefa)
+bool calendarFirstOn(int32_t dayOffset, String &title, int32_t &sec);  // 1 = amanhã; sec -1 = dia inteiro
 String calendarDescribe();                   // texto para o Gemini
 String calendarWhen(const CalEvent &e);      // "terca 08/12 14:00 as 15:00"
 

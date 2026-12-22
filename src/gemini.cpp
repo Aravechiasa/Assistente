@@ -176,7 +176,7 @@ static const char *RESPONSE_SCHEMA = R"({
     "pergunta": {"type": "STRING"},
     "resposta": {"type": "STRING"},
     "acao": {"type": "STRING", "enum": ["nenhuma", "timer", "alarme", "lembrete", "cancelar", "volume", "encerrar",
-                                         "lista_adicionar", "lista_remover", "lista_trocar", "lista_limpar", "enviar_celular", "mostrar_pagina", "trocar_olhos", "tv", "ignorar"]},
+                                         "lista_adicionar", "lista_remover", "lista_trocar", "lista_limpar", "enviar_celular", "mostrar_pagina", "trocar_olhos", "tv", "dormir", "ignorar"]},
     "nivel": {"type": "INTEGER"},
     "lista": {"type": "STRING"},
     "itens": {"type": "ARRAY", "description": "listas: um elemento por item citado; em lista_trocar, so os que saem; sem lista, vazio", "items": {"type": "STRING"}},

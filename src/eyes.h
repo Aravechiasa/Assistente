@@ -23,4 +23,5 @@ void eyesSetStyle(EyesStyle style);
 EyesStyle eyesStyle();
 void eyesSet(EyesMood mood);
 void eyesLevel(float level);  // 0..1: microfone (EYES_LISTEN) ou voz tocando (EYES_TALK)
+void eyesSleepNow();  // dorme já (chuva de números), sem esperar EYES_SLEEP_MIN
 void eyesNote(const char *txt);  // textinho no canto inferior (ex.: "sem WiFi"); "" apaga

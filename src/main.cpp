@@ -366,6 +366,62 @@ static void onTvPairing() {
   audioPlayTone(988, 80); audioPlayTone(1319, 140);
 }
 
+// "às 6 e meia", "às 14 horas", "à 1 hora"
+static String spokenTime(int h, int m) {
+  if (h == 0 && m == 0) return "à meia-noite";
+  String s = h == 1 ? "à 1" : "às " + String(h);
+  if (m == 0) return s + (h == 1 ? " hora" : " horas");
+  return s + (m == 30 ? String(" e meia") : " e " + String(m));
+}
+
+// Modo dormir: a própria placa monta o resumo de amanhã com os dados reais (o Gemini inventava horários)
+static String sleepText() {
+  time_t now = time(nullptr);
+  struct tm tn;
+  localtime_r(&now, &tn);
+  int offset = tn.tm_hour < 5 ? 0 : 1;  // depois da meia-noite, "amanhã" é o dia que está começando
+  struct tm want;
+  time_t w = now + offset * 86400;
+  localtime_r(&w, &want);
+  const char *day = offset ? "amanhã" : "hoje";
+
+  time_t alarm = 0, reminder = 0;
+  String remLabel;
+  for (int i = 0; i < TIMER_MAX; i++) {
+    TimerInfo info;
+    if (!timersGet(i, info) || !info.when || info.kind == KIND_TIMER) continue;
+    struct tm tm;
+    localtime_r(&info.when, &tm);
+    if (tm.tm_year != want.tm_year || tm.tm_yday != want.tm_yday) continue;
+    if (info.kind == KIND_ALARM && (!alarm || info.when < alarm)) alarm = info.when;
+    if (info.kind == KIND_REMINDER && (!reminder || info.when < reminder)) reminder = info.when, remLabel = info.label;
+  }
+  String s = "Boa noite. ";
+  if (alarm) {
+    struct tm tm;
+    localtime_r(&alarm, &tm);
+    s += String("Seu primeiro alarme ") + day + " é " + spokenTime(tm.tm_hour, tm.tm_min) + ". ";
+  } else {
+    s += String("Não tem alarme para ") + day + ". ";
+  }
+  String calTitle;
+  int32_t calSec = -1;
+  bool cal = calendarFirstOn(offset, calTitle, calSec);
+  struct tm rt;
+  if (reminder) localtime_r(&reminder, &rt);
+  if (reminder && (!cal || calSec < 0 || rt.tm_hour * 3600 + rt.tm_min * 60 <= calSec)) {
+    s += "Primeiro compromisso: " + remLabel + ", " + spokenTime(rt.tm_hour, rt.tm_min) + ". ";
+  } else if (cal) {
+    s += "Primeiro compromisso: " + calTitle +
+         (calSec >= 0 ? ", " + spokenTime(calSec / 3600, calSec / 60 % 60) : String("")) + ". ";
+  }
+  int rain;
+  if (weatherRainTomorrow(rain) && offset)
+    s += rain >= 40 ? "Amanhã pode chover, " + String(rain) + " por cento de chance." : String("Amanhã não deve chover.");
+  s.trim();
+  return s;
+}
+
 // Executa a ação pedida pelo Gemini. Se não der certo, troca a resposta pelo motivo.
 static void applyAction(GeminiReply &r) {
   actionNote = false;
@@ -438,6 +494,11 @@ static void applyAction(GeminiReply &r) {
     bool ok = tvDo(r.label, r.level, r.message, why);
     if (why.length()) r.text = why;
     actionNote = ok && why.length();
+  } else if (r.action == "dormir") {  // a TV é desligada em silêncio; só avisa se não conseguir
+    String why;
+    r.text = sleepText();
+    if (tvPaired() && !tvDo("desligar", 0, "", why)) r.text += " Não consegui desligar a TV.";
+    Serial.printf("Dormir:      %s\n", r.text.c_str());
   } else if (r.action == "volume") {
     if (r.level >= 1) {
       setVolume(r.level, true);
@@ -556,6 +617,16 @@ static Turn askOnce(bool followUp, uint32_t noSpeechMs) {
     r.followUp = false;
   }
 
+  if (r.action == "dormir") {
+    String q = toAscii(r.question.c_str());
+    q.toLowerCase();
+    if (q.indexOf("modo") < 0 || q.indexOf("dorm") < 0) {
+      Serial.println("Assistente:  sem \"modo dormir\" na pergunta: so responde boa noite");
+      r.action = "nenhuma";
+      if (r.text.isEmpty()) r.text = "Boa noite.";
+    }
+  }
+
   // Continuação que não era para o assistente (outra pessoa, TV): volta a esperar o "Hi ESP", sem falar
   if (r.action == "ignorar") {
     Serial.println("Assistente:  fala nao dirigida a ele, ignorada");
@@ -580,7 +651,7 @@ static Turn askOnce(bool followUp, uint32_t noSpeechMs) {
   lastTalk = millis();
   if (r.action == "volume" && done) screen2TalkEnd(true);  // a barra de volume já mostra o resultado
   else if (SCREEN2_TALK) {
-    bool confirms = !CONFIRM_SPOKEN && r.action != "nenhuma" && !r.followUp;
+    bool confirms = !CONFIRM_SPOKEN && r.action != "nenhuma" && r.action != "dormir" && !r.followUp;
     screen2Talk(r.question, r.text, !confirms ? "Resposta" : done ? "Feito" : "Nao deu certo");
   }
   if (r.action == "trocar_olhos") {  // a confirmação são os próprios olhos novos, sem texto por cima
@@ -589,6 +660,13 @@ static Turn askOnce(bool followUp, uint32_t noSpeechMs) {
     audioPlayTone(988, 80); audioPlayTone(1319, 140);
     delay(1500);
     return TURN_DONE;
+  }
+  if (r.action == "dormir") {  // fala boa noite, encerra a conversa e os olhos dormem já
+    SpeakEnd end = speak(r.text);
+    historyCount = 0;
+    if (end == SPEAK_CUT_WAKE) return TURN_AGAIN;
+    eyesSleepNow();
+    return TURN_END;
   }
   if (!CONFIRM_SPOKEN && r.action != "nenhuma" && !r.followUp) {  // (se ele fez uma pergunta a você, fala)
     confirmAction(r.text, done);

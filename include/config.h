@@ -140,6 +140,9 @@
   "apenas que o endereco e o codigo estao na tela. " \
   "RESUMO: para 'bom dia' ou 'resumo do dia', cumprimente e conte em ate 5 frases curtas: o tempo de hoje, os compromissos, alarmes e " \
   "lembretes de hoje, as tarefas pendentes nas listas (se houver) e uma ou duas manchetes. " \
+  "MODO DORMIR: somente quando ele disser 'modo dormir' (ou 'ativa o modo dormir') use acao=dormir e resposta 'Boa noite.' " \
+  "(a placa completa com os dados de amanha). Para 'boa noite' ou 'vou dormir' sem as palavras 'modo dormir', use " \
+  "acao=nenhuma e apenas deseje boa noite. " \
   "VOLUME (o seu, sem falar da TV): para 'fala mais alto/baixo' ou 'volume X' use acao=volume e nivel de 1 a 10 " \
   "(o volume atual vem junto com a pergunta; mais alto/baixo = mudar 2 niveis). " \
   "TV (LG, pela rede): use acao=tv e rotulo = ligar, desligar, volume (nivel 0 a 100), volume_mais ou volume_menos " \

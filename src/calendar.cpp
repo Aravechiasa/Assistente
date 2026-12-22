@@ -464,6 +464,20 @@ bool calendarNext(time_t now, time_t &when, String &title) {
   return false;
 }
 
+bool calendarFirstOn(int32_t dayOffset, String &title, int32_t &sec) {
+  int32_t want = today() + dayOffset;
+  bool found = false;
+  for (auto &e : events) {
+    if (e.day != want) continue;
+    int32_t s = e.allDay ? -1 : e.sec;  // dia inteiro: -1 (sem hora)
+    if (found && !(sec < 0 && s >= 0) && !(s >= 0 && s < sec)) continue;  // prefere o que tem hora, e o mais cedo
+    title = e.title.substring(0, 60);
+    sec = s;
+    found = true;
+  }
+  return found;
+}
+
 String calendarDescribe() {
   if (url.isEmpty()) return "nao configurada";
   if (status != "ok" && events.empty()) return "indisponivel agora";
