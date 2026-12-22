@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8">
+<!-- Folha de comandos para imprimir. Para gerar comandos-do-assistente.png (A4, 2480 x 3508):
+     msedge --headless --hide-scrollbars --window-size=1240,1754 --force-device-scale-factor=2
+            --screenshot=comandos-do-assistente.png docs/comandos.html
+     Ao mudar, confira se tudo coube na folha (nada cortado embaixo). -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1240px;height:1754px;background:#fff;color:#14232e;font:22px/1.33 "Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:#0b151c;color:#fff;padding:34px 60px;display:flex;align-items:center;gap:48px}
+.eyes{display:flex;gap:22px;flex:none}.eyes i{width:66px;height:88px;border-radius:24px;background:#6fe3ff}
+h1{font:600 50px/1.1 Bahnschrift,"Segoe UI"}
+header p{font-size:24px;margin-top:10px;color:#d3e2ea}header b{color:#6fe3ff}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;column-gap:56px;padding:28px 60px 0}
+.c{display:flex;flex-direction:column;justify-content:space-between}
+h2{font:600 28px/1.2 Bahnschrift,"Segoe UI";color:#00647d;border-bottom:2px solid #00647d;padding-bottom:4px;margin-bottom:6px}
+h2 em{font:400 19px "Segoe UI";color:#4a5c68;font-style:normal}
+li{list-style:none;padding:2px 0}
+small{display:block;font-size:19px;line-height:1.32;color:#4a5c68;margin-top:3px}
+footer{margin-top:24px;background:#e8f3f6;padding:22px 60px 26px;display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
+footer h2{border:0;margin-bottom:4px;padding:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;font-size:19px}dt{font-weight:600}
+</style>
+<header><div class="eyes"><i></i><i></i></div><div><h1>O que pedir ao assistente</h1>
+<p>Diga <b>“Hi ESP”</b> (rai í-és-pí), espere o bip e fale.<br>As frases são exemplos: pode falar do seu jeito.</p></div></header>
+<main><div class="c">
+<section><h2>Timers</h2><ul><li>“Me avisa em 10 minutos pra tirar o bolo”<li>“Quanto falta pro bolo?”<li>“Cancela o timer do bolo”</ul></section>
+<section><h2>Despertador</h2><ul><li>“Me acorda às 6 e meia”<li>“Me acorda de segunda a sexta às 6h30”<li>“Cancela todos os alarmes”</ul></section>
+<section><h2>Lembretes</h2><ul><li>“Me lembra quinta às 14h da reunião”<li>“Me lembra daqui a 20 minutos de ligar pro João”<li>“Toda terça às 19h me lembra de levar o lixo”<li>“O que era o lembrete?”<li>“Cancela o lembrete do dentista”</ul><small>Na hora, ele fala o lembrete e manda para o seu WhatsApp.</small></section>
+<section><h2>Agenda e resumo do dia</h2><ul><li>“O que tenho hoje?” · “O que tenho amanhã?”<li>“Bom dia” ou “Resumo do dia”</ul><small>Inclui a Google Agenda, que ele só lê. O resumo traz tempo, compromissos, tarefas e notícias.</small></section>
+<section><h2>Tempo, notícias e hora</h2><ul><li>“Vai chover hoje à tarde?” · “Qual a máxima amanhã?”<li>“Quais as notícias de hoje?”<li>“Que horas são?” · “Que dia é hoje?”</ul><small>Previsão de Ibitinga, de hoje até depois de amanhã.</small></section>
+<section><h2>Perguntas e conversa</h2><ul><li>“Quem descobriu o Brasil?”<li>“E em que ano?”</ul><small>Após a resposta, ele ouve por mais 5 segundos: continue sem dizer “Hi ESP”.</small></section>
+</div><div class="c">
+<section><h2>TV <em>(LG smart, no mesmo Wi-Fi)</em></h2><ul><li>“Liga a TV” · “Desliga a TV”<li>“Aumenta o volume da TV” · “Volume da TV em 15”<li>“Tira o som da TV” · “Volta o som da TV”<li>“Abre o YouTube” (ou Netflix, Globoplay)<li>“Coloca no HDMI 1” · “Pausa o vídeo”</ul><small>No volume, diga “da TV”: sem isso, muda o volume do assistente.</small></section>
+<section><h2>Listas e anotações</h2><ul><li>“Anota leite e café na lista de compras”<li>“O que tem na lista de compras?”<li>“Tira o café da lista de compras”<li>“Troca o leite por suco na lista de compras”<li>“Apaga a lista de compras”<li>“Anota que preciso ligar pro dentista”</ul></section>
+<section><h2>Mandar para o seu WhatsApp</h2><ul><li>“Manda a lista de compras pro meu WhatsApp”<li>“Manda essa resposta pro meu celular”</ul><small>Envia só para o seu próprio número.</small></section>
+<section><h2>Volume e visual do assistente</h2><ul><li>“Fala mais alto” ou “Fala mais baixo”<li>“Volume 5” (vai de 1 a 10)<li>“Trocar visual” (olhos em anel ou em blocos)</ul></section>
+<section><h2>Página no celular</h2><ul><li>“Mostra a página”</ul><small>Na mesma rede Wi-Fi, abra o endereço que aparece na tela para mexer em lembretes, alarmes, listas e volume.</small></section>
+</div></main>
+<footer><div><h2>Parar e encerrar</h2><dl><dt>“Hi ESP”</dt><dd>corta a fala e ouve outra pergunta; também para o alarme</dd><dt>“Obrigado”, “Tchau”</dt><dd>encerra a conversa</dd></dl></div>
+<div><h2>Botão BOOT</h2><dl><dt>Um toque</dt><dd>faz uma pergunta, para a fala ou o alarme, ou passa a página do texto</dd><dt>Segurar 3 s</dt><dd>abre a configuração do Wi-Fi</dd></dl></div></footer></html>

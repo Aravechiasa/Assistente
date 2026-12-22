@@ -159,7 +159,7 @@ Funciona com TVs LG smart (sistema webOS) ligadas na mesma rede Wi-Fi do assiste
 
 | Você diz | O que acontece |
 |---|---|
-| "Liga a TV" / "Desliga a TV" | Liga ou desliga (ligar leva uns 4 s) |
+| "Liga a TV" / "Desliga a TV" | Liga ou desliga (a TV leva uns 5 s para acender) |
 | "Aumenta o volume da TV" / "Abaixa o som da TV" | Sobe ou desce 3 pontos; "aumenta 10" muda 10 |
 | "Coloca o volume da TV em 15" | Volume exato, de 0 a 100 |
 | "Tira o som da TV" / "Volta o som da TV" | Mudo e volta do mudo |
@@ -352,6 +352,7 @@ Para criar: copie `include/secrets.example.h` para `include/secrets.h`, preencha
 | `README.md` | Detalhes técnicos: componentes, ligações, fases e ajustes | — |
 | `platformio.ini` | Configuração da compilação: placa, porta (COM21), memória, bibliotecas | — |
 | `comandos-do-assistente.png` | Folha com exemplos de comandos para imprimir | — |
+| `docs/comandos.html` | Original da folha de comandos: mude aqui e gere a imagem de novo | — |
 | `.gitignore` | Lista do que o Git não envia ao GitHub (inclui o `secrets.h`) | — |
 | `.gitignore.optional`, `.vscode/extensions.json.optional` | Cópias criadas pela extensão pioarduino do VS Code | — |
 | `.vscode/extensions.json` | Extensões recomendadas para o VS Code | — |
@@ -490,3 +491,4 @@ Ao criar uma funcionalidade nova, atualize as seções afetadas, o [Manual de Fu
 | 19/12/2026 | 5 | Com os olhos dormindo, chuva de números no estilo Matrix, em qualquer visual. |
 | 19/12/2026 | 6 | Novo [Manual de Funções](MANUAL-FUNCOES.md), separado deste, com cada função do código. |
 | 22/12/2026 | 7 | Controle da TV LG pela rede: ligar, desligar, volume, mudo, apps, entradas, pausa e canal (seção 4.13). |
+| 22/12/2026 | 7.1 | Folha de comandos atualizada (TV, troca de itens na lista, "trocar visual") e o original dela guardado em `docs/comandos.html`. |
