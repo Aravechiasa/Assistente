@@ -75,7 +75,7 @@ Dicas:
 9. ✅ **Lembretes e rotina**: lembretes com data, repetição por dia da semana, resumo do dia.
 10. **Trabalho e sala de aula** (adiada para depois das férias): horário das aulas, cronômetro grande, sorteio, ditado, quiz.
 11. **Agenda e configuração** ← *fase atual*: ✅ Google Agenda, ✅ página no celular; atualização pelo Wi-Fi fica para depois.
-12. **Casa e acabamento**: automação, gabinete, bateria.
+12. **Casa e acabamento**: ✅ TV LG pela rede (ligar, desligar, volume, apps, entradas); outros aparelhos, gabinete e bateria depois.
 
 ### Ideias para depois
 

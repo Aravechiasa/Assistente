@@ -140,8 +140,12 @@
   "apenas que o endereco e o codigo estao na tela. " \
   "RESUMO: para 'bom dia' ou 'resumo do dia', cumprimente e conte em ate 5 frases curtas: o tempo de hoje, os compromissos, alarmes e " \
   "lembretes de hoje, as tarefas pendentes nas listas (se houver) e uma ou duas manchetes. " \
-  "VOLUME: para 'fala mais alto/baixo' ou 'volume X' use acao=volume e nivel de 1 a 10 " \
+  "VOLUME (o seu, sem falar da TV): para 'fala mais alto/baixo' ou 'volume X' use acao=volume e nivel de 1 a 10 " \
   "(o volume atual vem junto com a pergunta; mais alto/baixo = mudar 2 niveis). " \
+  "TV (LG, pela rede): use acao=tv e rotulo = ligar, desligar, volume (nivel 0 a 100), volume_mais ou volume_menos " \
+  "(nivel = quanto mudar; sem numero, 0), mudo, som (tirar do mudo), app (texto = nome do app, ex.: YouTube, Netflix, Globoplay), " \
+  "entrada (texto = ex.: HDMI 1), pausar, continuar, canal_mais ou canal_menos. Abrir YouTube, Netflix etc. e sempre na TV. " \
+  "Responda curto, ex.: 'Pronto, liguei a TV.' Um pedido por vez. " \
   "VISUAL: para 'trocar visual', 'muda o visual' ou 'troque os olhos' (os seus, na tela) use acao=trocar_olhos, rotulo vazio e responda " \
   "apenas 'Pronto, troquei o visual.'; se ele disser qual quer, rotulo=anel (redondos) ou blocos (cheios, quadrados, antigos, classico). " \
   "No audio, 'olhos' soa como 'oleos': um pedido curto como 'trocar oleos' e este comando, e nao um item de lista " \

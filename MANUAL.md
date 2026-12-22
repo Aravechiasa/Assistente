@@ -1,6 +1,6 @@
 # Manual do Assistente de Voz (ESP32-S3)
 
-> **Versão do manual:** 6 — 19/12/2026
+> **Versão do manual:** 7 — 19/12/2026
 > Este manual acompanha o desenvolvimento: a cada funcionalidade nova, ele é atualizado junto com o código
 > e a mudança é registrada no [Histórico de alterações](#13-histórico-de-alterações), no fim.
 > Detalhes técnicos de montagem e de cada fase estão no [README](README.md).
@@ -150,8 +150,30 @@ celular), a confirmação é um **bip + texto na tela**, sem falar:
 | Dois bips **subindo** + "Feito" | Deu certo |
 | Dois bips **descendo** + "Nao deu certo" | Não deu certo; o motivo aparece na tela |
 
+Os comandos da TV (seção 4.13) também confirmam assim.
 Perguntas, o resumo do dia e os lembretes na hora continuam falados. Para voltar às confirmações faladas
 (por exemplo, com um plano pago): `CONFIRM_SPOKEN 1` em `include/config.h` (seção 10).
+
+### 4.13 TV LG (pela rede Wi-Fi)
+Funciona com TVs LG smart (sistema webOS) ligadas na mesma rede Wi-Fi do assistente. Não precisa comprar nada.
+
+| Você diz | O que acontece |
+|---|---|
+| "Liga a TV" / "Desliga a TV" | Liga ou desliga (ligar leva uns 4 s) |
+| "Aumenta o volume da TV" / "Abaixa o som da TV" | Sobe ou desce 3 pontos; "aumenta 10" muda 10 |
+| "Coloca o volume da TV em 15" | Volume exato, de 0 a 100 |
+| "Tira o som da TV" / "Volta o som da TV" | Mudo e volta do mudo |
+| "Abre o YouTube" (ou Netflix, Globoplay, Disney+...) | Abre o app instalado na TV |
+| "Coloca no HDMI 1" | Troca a entrada |
+| "Pausa o vídeo" / "Continua" | Pausa ou continua |
+| "Passa o canal" / "Volta o canal" | Muda o canal (TV aberta) |
+
+- **Primeira vez:** a TV mostra um aviso pedindo permissão, e a tela 2 diz "Aceite o aviso na tela da TV".
+  Aceite pelo controle. A permissão fica guardada na placa.
+- Diga **"da TV"** no volume: "fala mais alto" sem falar da TV muda o volume **do assistente**.
+- A placa procura a TV sozinha na rede, mesmo que o endereço dela mude.
+- Para **ligar**, a placa usa um sinal pela rede. Ela aprende o endereço físico da TV na primeira conexão,
+  com a TV ligada.
 
 ---
 
@@ -362,6 +384,7 @@ Para criar: copie `include/secrets.example.h` para `include/secrets.h`, preencha
 | `calendar.cpp` / `.h` | Leitura da Google Agenda | Endereço iCal (pela página) |
 | `whatsapp.cpp` / `.h` | Envio ao WhatsApp (CallMeBot) | **`CALLMEBOT_APIKEY`**, **`CALLMEBOT_PHONE`** |
 | `telegram.cpp` / `.h` | Envio ao Telegram (alternativa) | **`TELEGRAM_BOT_TOKEN`** |
+| `tv.cpp` / `.h` | TV LG pela rede: liga, desliga, volume, apps, entradas | Permissão aceita na TV (fica na placa) |
 | `web.cpp` / `.h` | Servidor da página: código de acesso, avisos, listas, volume, Google Agenda, ícone do app | — |
 | `web_page.h` | A página em si (HTML, aparência e funcionamento) | — |
 | `web_icons.h` | Ícone do app na tela inicial e o "manifesto" que transforma a página em app | — |
@@ -447,6 +470,10 @@ git check-ignore -v include/secrets.h
 | Lembrete não chega ao WhatsApp | Confira `CALLMEBOT_APIKEY` e `CALLMEBOT_PHONE`; a placa tenta de novo a cada minuto, até 5 vezes |
 | Placa reinicia ao falar alto | Alimentação fraca: use o 5V (jumper IN-OUT fechado) e um cabo melhor |
 | Não acha o Wi-Fi | A rede precisa ser de 2,4 GHz; segure o BOOT 3 s para abrir o portal |
+| "Não encontrei a TV na rede" | A TV e o assistente precisam estar no mesmo Wi-Fi; ligue a TV pelo controle e peça de novo |
+| "A TV não deu permissão" | Peça de novo com a TV ligada e aceite o aviso na tela dela |
+| "Mandei ligar, mas a TV não respondeu" | Ligue pelo controle uma vez; se continuar, veja se a TV tem a opção "Ligar via Wi-Fi" e ative |
+| Mudou o volume do assistente em vez do da TV | Diga "da TV": "aumenta o volume **da TV**" |
 
 ---
 
@@ -462,3 +489,4 @@ Ao criar uma funcionalidade nova, atualize as seções afetadas, o [Manual de Fu
 | 19/12/2026 | 4 | Hora, timers, lembretes e respostas em texto saíram da tela dos olhos e ficam só na segunda tela. Comando "trocar visual", e "trocar olhos" entendido mesmo quando soa como "trocar óleos". |
 | 19/12/2026 | 5 | Com os olhos dormindo, chuva de números no estilo Matrix, em qualquer visual. |
 | 19/12/2026 | 6 | Novo [Manual de Funções](MANUAL-FUNCOES.md), separado deste, com cada função do código. |
+| 22/12/2026 | 7 | Controle da TV LG pela rede: ligar, desligar, volume, mudo, apps, entradas, pausa e canal (seção 4.13). |

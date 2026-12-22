@@ -1,6 +1,6 @@
 # Manual de Funções do Assistente (ESP32-S3)
 
-> **Versão:** 1 — 19/12/2026
+> **Versão:** 2 — 22/12/2026
 > Este manual explica **como o programa é feito por dentro**: cada função do código, o que ela faz e em que arquivo está.
 > Para aprender a **usar** o assistente, veja o [Manual geral](MANUAL.md). Para a montagem, veja o [README](README.md).
 
@@ -22,13 +22,14 @@
 14. [Previsão do tempo: `weather.cpp`](#14-previsão-do-tempo-weathercpp)
 15. [Notícias: `news.cpp`](#15-notícias-newscpp)
 16. [Envio ao celular: `whatsapp.cpp` e `telegram.cpp`](#16-envio-ao-celular-whatsappcpp-e-telegramcpp)
-17. [Wi-Fi, internet e hora: `net.cpp`](#17-wi-fi-internet-e-hora-netcpp)
-18. [Página do celular: `web.cpp` e `web_page.h`](#18-página-do-celular-webcpp-e-web_pageh)
-19. [O que roda ao mesmo tempo](#19-o-que-roda-ao-mesmo-tempo)
-20. [O que fica gravado na placa](#20-o-que-fica-gravado-na-placa)
-21. [Funções sem uso no momento](#21-funções-sem-uso-no-momento)
-22. [Onde mexer para mudar cada coisa](#22-onde-mexer-para-mudar-cada-coisa)
-23. [Histórico](#23-histórico)
+17. [TV LG: `tv.cpp`](#17-tv-lg-tvcpp)
+18. [Wi-Fi, internet e hora: `net.cpp`](#18-wi-fi-internet-e-hora-netcpp)
+19. [Página do celular: `web.cpp` e `web_page.h`](#19-página-do-celular-webcpp-e-web_pageh)
+20. [O que roda ao mesmo tempo](#20-o-que-roda-ao-mesmo-tempo)
+21. [O que fica gravado na placa](#21-o-que-fica-gravado-na-placa)
+22. [Funções sem uso no momento](#22-funções-sem-uso-no-momento)
+23. [Onde mexer para mudar cada coisa](#23-onde-mexer-para-mudar-cada-coisa)
+24. [Histórico](#24-histórico)
 
 ---
 
@@ -81,6 +82,7 @@ O Gemini escolhe uma **ação** da lista abaixo, e `applyAction` chama a funçã
 | "Mostra o endereço da página" | `mostrar_pagina` | `showPage` |
 | "Trocar visual", "Troque os olhos" | `trocar_olhos` | `eyesSetStyle`; `asksNewEyes` reforça o entendimento |
 | "Obrigado", "Tchau" | `encerrar` | Encerra a conversa em `askOnce`, sem gastar voz |
+| "Liga a TV", "Abre o YouTube", "Volume da TV em 15" | `tv` | `tvDo` |
 | Conversa de outra pessoa ou TV na continuação | `ignorar` | `askOnce` volta a esperar "Hi ESP", sem falar |
 
 **Sem ser por voz**
@@ -122,6 +124,7 @@ Junta todas as partes. Todas as funções são de uso interno.
 | Função | O que faz |
 |---|---|
 | `applyAction` | Executa a ação pedida; se não der certo, troca a resposta pelo motivo |
+| `onTvPairing` | A TV pediu permissão: avisa na tela 2 para aceitar pelo controle |
 | `confirmAction` | Confirma com som e texto: som subindo = feito; descendo = não deu certo |
 | `asksNewEyes` | Reconhece "trocar visual" ou "trocar olhos", mesmo ouvido como "trocar óleos" |
 | `splitItems` | Separa "leite, café e pão" em três itens |
@@ -494,7 +497,36 @@ Usa as manchetes da Agência Brasil, sem chave.
 
 ---
 
-## 17. Wi-Fi, internet e hora: `net.cpp`
+## 17. TV LG: `tv.cpp`
+
+Controla TVs LG smart (webOS) pela rede, com a mesma conexão que o app da LG usa no celular.
+
+| Função | Uso | O que faz |
+|---|---|---|
+| `tvBegin` | geral | Lê a permissão, o endereço e o endereço físico guardados |
+| `tvPaired` | geral | A TV já deu permissão? |
+| `tvDo` | geral | Executa um comando: ligar, desligar, volume, mudo, app, entrada, pausar, canal… |
+| `turnOn` | interno | Liga: se a TV está em espera, confere; se está desligada, manda o sinal de acordar |
+| `command` | interno | Os demais comandos, depois de conferir se a TV está ligada |
+| `connect` | interno | Conecta e se identifica; na primeira vez, espera você aceitar o aviso na TV |
+| `discover` | interno | Procura a TV na rede |
+| `learnMac` | interno | Guarda o endereço físico da TV, necessário para ligá-la |
+| `arpLookup` | interno | Lê esse endereço na tabela da rede da placa |
+| `wake` | interno | Manda o sinal que acorda a TV desligada |
+| `powerState` | interno | Pergunta se a TV está ligada ou em espera |
+| `findApp` | interno | Procura o app pelo nome falado ("globo play" = Globoplay) |
+| `volumeChange` | interno | Sobe, desce ou define o volume |
+| `request` | interno | Envia um pedido à TV e espera a resposta |
+| `wsOpen` | interno | Abre a conexão segura com a TV |
+| `wsSend` | interno | Envia uma mensagem |
+| `wsRecv` | interno | Recebe uma mensagem |
+| `readExact` | interno | Lê uma quantidade exata de dados |
+
+A placa aceita o certificado próprio da TV sem conferir quem o emitiu. Isso só acontece dentro da rede de casa.
+
+---
+
+## 18. Wi-Fi, internet e hora: `net.cpp`
 
 | Função | Uso | O que faz |
 |---|---|---|
@@ -525,7 +557,7 @@ Usa as manchetes da Agência Brasil, sem chave.
 
 ---
 
-## 18. Página do celular: `web.cpp` e `web_page.h`
+## 19. Página do celular: `web.cpp` e `web_page.h`
 
 **Na placa (`web.cpp`)**
 
@@ -582,7 +614,7 @@ Os desenhos do ícone e os dados do app ficam em `web_icons.h`, que não tem fun
 
 ---
 
-## 19. O que roda ao mesmo tempo
+## 20. O que roda ao mesmo tempo
 
 O ESP32-S3 tem dois núcleos, que trabalham em paralelo. Prioridade maior passa na frente.
 
@@ -599,7 +631,7 @@ Por isso os olhos continuam se mexendo enquanto a voz toca, e a tela 2 não atra
 
 ---
 
-## 20. O que fica gravado na placa
+## 21. O que fica gravado na placa
 
 Continua guardado mesmo sem energia.
 
@@ -612,12 +644,13 @@ Continua guardado mesmo sem energia.
 | `gagenda` | Endereço secreto da Google Agenda | `calendar.cpp` |
 | `web` | Código de acesso e sessão da página | `web.cpp` |
 | `telegram` | Identificação da conversa com o bot | `telegram.cpp` |
+| `tv` | Permissão da TV, endereço e endereço físico dela | `tv.cpp` |
 
-As gavetas `wifi`, `gagenda` e `web` têm dados secretos. Antes de dar ou vender a placa, apague a memória dela.
+As gavetas `wifi`, `gagenda`, `web` e `tv` têm dados secretos. Antes de dar ou vender a placa, apague a memória dela.
 
 ---
 
-## 21. Funções sem uso no momento
+## 22. Funções sem uso no momento
 
 Existem no código, mas nada as chama hoje. Não atrapalham o funcionamento.
 
@@ -632,7 +665,7 @@ Existem no código, mas nada as chama hoje. Não atrapalham o funcionamento.
 
 ---
 
-## 22. Onde mexer para mudar cada coisa
+## 23. Onde mexer para mudar cada coisa
 
 | Quero… | Onde |
 |---|---|
@@ -642,16 +675,18 @@ Existem no código, mas nada as chama hoje. Não atrapalham o funcionamento.
 | Criar um visual novo para os olhos | `EyesStyle` (`eyes.h`), uma função de desenho em `eyes.cpp` e a escolha em `applyAction` |
 | Mudar a chuva Matrix | `MATRIX_DENSITY` e `MATRIX_SPEED` no `config.h`; o desenho, em `drawRain` |
 | Mudar o que aparece na tela 2 | `draw` e `drawClock` (`screen2.cpp`) |
+| Mudar ou criar comandos da TV | A regra "TV" em `GEMINI_SYSTEM_PROMPT` e a função `command` (`tv.cpp`) |
 | Mudar a página do celular | `web_page.h`; dados novos, em `handleState` (`web.cpp`) |
 
 Depois de mudar, grave a versão nova na placa: [seção 11 do manual geral](MANUAL.md#11-gravar-uma-versão-nova-na-placa).
 
 ---
 
-## 23. Histórico
+## 24. Histórico
 
 Ao criar, renomear ou tirar uma função, atualize a tabela do arquivo dela e acrescente uma linha aqui.
 
 | Data | Versão | O que mudou |
 |---|---|---|
 | 19/12/2026 | 1 | Primeira versão: todas as funções do código, comandos de voz, tarefas e memória |
+| 22/12/2026 | 2 | Novo `tv.cpp` (TV LG pela rede), `onTvPairing` no `main.cpp` e a gaveta `tv` |

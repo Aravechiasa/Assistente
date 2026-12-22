@@ -24,17 +24,17 @@ struct GeminiReply {
   String question;        // transcrição da pergunta
   String text;            // resposta a ser falada
   String action;          // "nenhuma", "timer", "alarme", "lembrete", "cancelar", "volume", "encerrar",
-                          // "lista_adicionar", "lista_remover", "lista_trocar", "lista_limpar", "enviar_celular", "mostrar_pagina", "trocar_olhos" ou
+                          // "lista_adicionar", "lista_remover", "lista_trocar", "lista_limpar", "enviar_celular", "mostrar_pagina", "trocar_olhos", "tv" ou
                           // "ignorar" (continuação: a fala não era para o assistente)
   int seconds = 0;        // timer (ou lembrete "daqui a..."): duração
-  int level = 0;          // volume: novo nível (1 a 10)
+  int level = 0;          // volume: novo nível (1 a 10); tv: volume ou quanto mudar
   String list;            // listas: nome da lista
   std::vector<String> items;  // listas: itens
-  String message;         // enviar_celular: texto a enviar; lista_trocar: o que entra no lugar
+  String message;         // enviar_celular: texto a enviar; lista_trocar: o que entra no lugar; tv: app ou entrada
   String time;            // alarme/lembrete: "HH:MM"
   String date;            // alarme/lembrete: "AAAA-MM-DD" (vazio = próxima vez que der a hora)
   uint8_t days = 0;       // alarme/lembrete: dias em que repete (bit 0 = domingo; 0 = não repete)
-  String label;           // timer/alarme/lembrete/cancelar: nome (ex.: "bolo")
+  String label;           // timer/alarme/lembrete/cancelar: nome (ex.: "bolo"); tv: o comando (ligar, desligar...)
   bool followUp = false;  // a resposta terminou com uma pergunta ao usuário
 };
 

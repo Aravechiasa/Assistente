@@ -28,6 +28,7 @@
 #include "news.h"
 #include "calendar.h"
 #include "web.h"
+#include "tv.h"
 #include "mbedtls/base64.h"
 
 static const size_t ASK_MAX_SAMPLES = (size_t)SAMPLE_RATE * ASK_MAX_SECONDS;
@@ -356,8 +357,18 @@ static bool asksNewEyes(const String &question) {
   return eyes && words <= 6;
 }
 
+// Deu certo, mas a resposta virou um aviso (ex.: "A TV já estava ligada."): não é erro
+static bool actionNote = false;
+
+// TV pedindo permissão: avisa na tela 2 para aceitar pelo controle
+static void onTvPairing() {
+  screen2Talk("", "Aceite o aviso na tela da TV, pelo controle.", "TV");
+  audioPlayTone(988, 80); audioPlayTone(1319, 140);
+}
+
 // Executa a ação pedida pelo Gemini. Se não der certo, troca a resposta pelo motivo.
 static void applyAction(GeminiReply &r) {
+  actionNote = false;
   if (r.label.isEmpty() && (r.action == "timer" || r.action == "alarme" || r.action == "lembrete"))
     r.label = r.message;  // às vezes o nome vem em "texto"
   if (r.action == "timer") {
@@ -422,6 +433,11 @@ static void applyAction(GeminiReply &r) {
     eyesSetStyle(style);
     cfg.putUChar("olhos", style);
     Serial.printf("Olhos:       %s\n", style == EYES_RINGS ? "aneis" : "blocos");
+  } else if (r.action == "tv") {
+    String why;
+    bool ok = tvDo(r.label, r.level, r.message, why);
+    if (why.length()) r.text = why;
+    actionNote = ok && why.length();
   } else if (r.action == "volume") {
     if (r.level >= 1) {
       setVolume(r.level, true);
@@ -559,7 +575,7 @@ static Turn askOnce(bool followUp, uint32_t noSpeechMs) {
   // 3. Executa a ação, lembra a troca e responde
   String planned = r.text;
   applyAction(r);
-  bool done = r.text == planned;  // quando não dá certo, applyAction troca o texto pelo motivo
+  bool done = r.text == planned || actionNote;  // quando não dá certo, applyAction troca o texto pelo motivo
   rememberTurn(r.question.length() ? r.question : String("(pergunta em audio)"), r.text);
   lastTalk = millis();
   if (r.action == "volume" && done) screen2TalkEnd(true);  // a barra de volume já mostra o resultado
@@ -692,6 +708,7 @@ void setup() {
   listsBegin();
   timersBegin();
   calendarBegin();
+  tvBegin(onTvPairing);
   cfg.begin("cfg", false);
   setVolume(cfg.getUChar("vol", VOLUME_DEFAULT), false);
   eyesSetStyle(cfg.getUChar("olhos", EYES_STYLE_DEFAULT) ? EYES_RINGS : EYES_BLOCKS);
