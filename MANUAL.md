@@ -1,6 +1,6 @@
 # Manual do Assistente de Voz (ESP32-S3)
 
-> **Versão do manual:** 8 — 22/12/2026
+> **Versão do manual:** 9 — 27/12/2026
 > Este manual acompanha o desenvolvimento: a cada funcionalidade nova, ele é atualizado junto com o código
 > e a mudança é registrada no [Histórico de alterações](#13-histórico-de-alterações), no fim.
 > Detalhes técnicos de montagem e de cada fase estão no [README](README.md).
@@ -240,7 +240,7 @@ os avisos de conexão, o endereço da página e os erros.
 | Últimos 30 s antes de um compromisso da agenda ou lembrete | O título e quantos segundos faltam. Tem prioridade sobre o resto |
 
 - Aparece `--:--` até a placa acertar a hora pela internet. Sem previsão recente (3 h), ficam só a hora e a data.
-- Das **22h às 6h** o brilho das **duas telas** diminui sozinho. Para ajustar: seção 10.
+- O brilho das **duas telas** é o mesmo dia e noite. Dá para reduzir à noite: seção 10.
 - A resposta fica visível para quem estiver perto, inclusive a da agenda. Para desligar: `SCREEN2_TALK 0` (seção 10).
 - Compromissos de **dia inteiro** não aparecem, porque não têm hora marcada.
 - Compromisso criado ou mudado em cima da hora pode não aparecer: a agenda é baixada de tempos em tempos.
@@ -429,8 +429,8 @@ Todos ficam em **`include/config.h`**. Depois de mudar, grave de novo na placa (
 | `GEMINI_VOICE` | Kore | Voz (Puck, Charon, Aoede, Leda, Orus...) |
 | `WEATHER_CITY`, `WEATHER_LAT`, `WEATHER_LON` | Ibitinga | Cidade da previsão |
 | `EVENT_SHOW_S` | 30 | Segundos antes em que o compromisso ou lembrete aparece na segunda tela |
-| `NIGHT_START_H`, `NIGHT_END_H` | 22 / 6 | Horário do brilho reduzido nas duas telas (horas iguais = nunca) |
-| `NIGHT_BRIGHTNESS` | 0 | Brilho à noite, de 0 (mínimo) a 255 |
+| `NIGHT_START_H`, `NIGHT_END_H` | 6 / 6 | Horário do brilho reduzido nas duas telas. Horas iguais = desligado (atual); 22 / 6 = das 22h às 6h |
+| `NIGHT_BRIGHTNESS` | 0 | Brilho à noite, de 0 a 255, se o horário acima estiver ligado. Com 0 as telas parecem apagadas |
 | `SCREEN2_TALK` | 1 | 1 = pergunta e resposta em texto na segunda tela; 0 = não mostra |
 | `REMINDER_TO_PHONE` | 1 | 1 = lembretes também vão ao WhatsApp |
 | `EYES_STYLE_DEFAULT` | 1 | Estilo dos olhos antes da primeira troca por voz: 1 = anéis, 0 = blocos |
@@ -507,3 +507,4 @@ Ao criar uma funcionalidade nova, atualize as seções afetadas, o [Manual de Fu
 | 22/12/2026 | 7 | Controle da TV LG pela rede: ligar, desligar, volume, mudo, apps, entradas, pausa e canal (seção 4.13). |
 | 22/12/2026 | 7.1 | Folha de comandos atualizada (TV, troca de itens na lista, "trocar visual") e o original dela guardado em `docs/comandos.html`. |
 | 22/12/2026 | 8 | Modo dormir (seção 4.14): desliga a TV, fala o alarme, o compromisso e a chuva de amanhã e os olhos dormem. |
+| 27/12/2026 | 9 | Brilho noturno desligado: no mínimo, as duas telas pareciam apagadas depois das 22h. |
